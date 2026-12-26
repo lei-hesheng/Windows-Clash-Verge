@@ -8,7 +8,7 @@
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 [![Rule Providers](https://img.shields.io/badge/Rule%20Providers-32-orange?style=flat-square)](#六32-项远程规则集与错峰周期)
-[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-23-purple?style=flat-square)](#五策略组架构说明23-个可见组--5-个隐藏自动测速子组--global)
+[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-23-purple?style=flat-square)](#五策略组架构说明23-个可见组--6-个隐藏自动测速子组--global)
 
 </div>
 
@@ -176,18 +176,19 @@ proxies:
 
 ---
 
-## 五、策略组架构说明（23 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
+## 五、策略组架构说明（23 个可见组 + 6 个隐藏自动测速子组 + GLOBAL）
 
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
 | `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，可一键切至全部节点/5大地区/其它节点；海外 DoH DNS 与通用规则跟随本组 |
-| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 屏蔽 `>=1.5x` 高倍率与实验节点，按需每 10 分钟测速优选最低延迟（香港低延迟优先，不与手选地区冲突）；绝大多数业务默认首选 |
-| `🤖 AI服务` | `select` | 手选（台 / 日 / 新 / 美 / 其它 / 节点选择 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认台湾以避开香港风控） |
+| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | **仅保留五大核心区（香港 / 新加坡 / 日本 / 台湾 / 美国）**，屏蔽 `>=1.5x` 高倍率、实验与信息节点，按需每 10 分钟测速优选最低延迟；绝大多数业务默认首选 |
+| `🛡️ 非港容灾`（隐藏） | `url-test` | 同上参数 | 与 `🛡️ 自动容灾` 规则一致，但**自动排除香港**，仅供不能使用香港节点的 `🤖 AI服务` 与 `🎵 TikTok` 默认选用 |
+| `🤖 AI服务` | `select` | 手选（默认 `🛡️ 非港容灾`，含台 / 日 / 新 / 美 / 其它 / 节点选择 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认自动排除香港以避开风控） |
 | `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
 | `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
 | `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（日 / 台 / 新 / 美 / 其它 / 节点选择 / 全部） | TikTok 专用分流组（默认日本以避开香港风控） |
+| `🎵 TikTok` | `select` | 手选（默认 `🛡️ 非港容灾`，含日 / 台 / 新 / 美 / 其它 / 节点选择 / 全部） | TikTok 专用分流组（默认自动排除香港节点） |
 | `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
 | `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 直连 / 地区 / 全部） | 未被前置规则、CN 域名及 CN GeoIP 匹配的最终兜底流量 |
 | `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true` 排除 `>=1.5x`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
