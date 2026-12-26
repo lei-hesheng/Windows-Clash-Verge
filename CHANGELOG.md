@@ -1,0 +1,24 @@
+# Changelog
+
+本项目重要配置演进与桌面端适配变更记录。
+
+## [2026-12-26] Windows 桌面端全量优化
+
+### Added / Changed
+- **基础与连接参数优化**：显式启用 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 600`、`keep-alive-interval: 60` 与 `profile` 状态持久化（`store-selected: true`、`store-fake-ip: true`）。
+- **DNS 防泄露与缓存强化**：补充 `direct-nameserver`（阿里 / DNSPod DoH）与 `direct-nameserver-follow-policy: true`，避免 `respect-rules: true` 下未在 `nameserver-policy` 中列出的直连域名回退走海外 DNS；开启 `cache-algorithm: arc` 缓存算法。
+- **桌面端 `fake-ip-filter` 补充**：新增 `+.in-addr.arpa`、`+.ip6.arpa`、`time.windows.com`、`time.*.com`、`time.*.gov`、`pool.ntp.org`、`localhost.work.weixin.qq.com`、`+.steamcontent.com`、`+.steamserver.net`、`*.mshome.net`、`host.docker.internal`。
+- **Sniffer 细化**：全局保持 `override-destination: false`，单独对明文 `HTTP` 启用 `override-destination: true`，补充流媒体 `force-domain` 与 `dlg.io.mi.com` 跳过项。
+- **桌面端进程例外与下载防跑流量（Stage 3.5）**：
+  - 放行腾讯会议（`wemeetapp.exe`）、ToDesk / 向日葵远程桌面直连；
+  - 针对微信 / QQ / 企微仅放行 `UDP`（保留内置浏览器网页走广告/代理分流），针对 `Discord.exe` / `Telegram.exe` 仅放行 `UDP` 走 `💬 即时通讯`，防止 Stage 4 WebRTC `REJECT-DROP` 误杀桌面音视频通话；
+  - 新增 `qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷进程直连，防止大文件/P2P 下载消耗代理流量。
+- **节点模板示例增强**：在 `proxies` 与 `proxy-providers` 注释示例中补充 Mihomo v1.19+ 规范的 `client-fingerprint`、`dialer-proxy` 链式代理与 `override` 用法（经实测验证，Mihomo v1.19.35 已移除全局 `global-client-fingerprint`，需按节点或 Provider 覆写配置）。
+
+---
+
+## [2026-12-26] 初始化仓库与基础迁移
+
+### Added
+- 从上游 Stash 配置 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 迁移生成 `Windows-Clash-Verge.yaml`：移除 `,no-track` 与 `PROTOCOL,STUN`，迁移 `follow-rule` → `respect-rules`、`proxy-hosts` → `hosts`，补充 `sniffer`，改写 `proxy-providers` 模板并保留 32 项规则集与 22 个策略组。
+- 添加 `README.md`、`MIT LICENSE` 与 `.gitignore`。
