@@ -74,7 +74,7 @@ Windows-Clash-Verge/
 
 ---
 
-## 四、快速上手（如何本地添加代理节点）
+## 四、快速上手（节点模板与覆写注入教程）
 
 配置文件 Raw 直链（纯母本，不含任何私有节点）：
 
@@ -83,29 +83,89 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
 ```
 
 > [!WARNING]
-> **切勿将带有你个人节点密码或订阅 Token 的配置上传到公开 GitHub 仓库！** 请仅在本地客户端配置文件副本或私有本地路径中填写节点信息。
+> **切勿将带有你个人节点密码或订阅 Token 的配置上传到公开 GitHub 仓库！** 请仅在本地客户端配置文件、本地 Merge 扩展配置或受 `.gitignore` 忽略的私有文件（如 `local-*.yaml`）中填写节点与订阅链接。
 
-### 导入与添加节点步骤
+### 方式一：远程主配置 + Clash Verge「扩展配置（Merge 覆写）」注入机场（推荐）
 
-1. 打开 **Clash Verge Rev** → **配置（Profiles）** → **新建（New）**：
-   - 可下载 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 选择 **Local** 本地导入（或直接拖入界面）；
-   - 也可选择 **Remote** 填入上方 Raw 直链导入（需确保当前可访问 GitHub）。
-2. 右键导入的配置 → **编辑文件**，找到 `proxies: []` 所在位置，按以下任一方式添加节点：
-   - **方式一（直接写入本地节点，推荐）**：
-     将 `proxies: []` 末尾的 `[]` 删除（改为 `proxies:`），在下方按 YAML 列表格式粘贴你的节点（支持 SS / VMess / VLESS Reality / Trojan / Hysteria2 / TUIC / AnyTLS，也可在节点上配置 `client-fingerprint` 与 `dialer-proxy`）：
-     ```yaml
-     proxies:
-       - name: "🇭🇰 香港节点 01"
-         type: ss
-         server: your-server.com
-         port: 443
-         cipher: aes-256-gcm
-         password: "your-password"
-     ```
-     > 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区自动测速组；其余地区/自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。
-   - **方式二（引入外部本地节点文件或订阅）**：
-     取消文件中 `# proxy-providers:` 段落的注释，填写本地节点文件路径（`type: file`）或机场订阅链接（`type: http`），已按 Mihomo 格式改写好 `health-check`、`header`、`filter` 与 `override` 示例。
-3. 保存后选中启用即可。若需要在终端 CLI、WSL2、游戏、Docker 等不走系统代理的程序中使用，请在 Clash Verge Rev 中开启 **TUN 模式**（建议网络栈选择 `mixed` / `system` / `mips`，联机游戏或 P2P 较多时可在 TUN 设置中开启 `endpoint-independent-nat`）。
+由于 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 第 1 行带有 `#SUBSCRIBED` 托管标记，在 Clash Verge Rev 中更新远程配置时会覆盖你对主文件本身的手动修改。因此**最稳妥的方式是通过「扩展配置（Merge）」单独注入机场订阅**，这样上游配置随时同步更新，你的订阅链接也不会丢失：
+
+1. 在 **Clash Verge Rev** → **配置（Profiles）** → **新建（New）** → 选择 **Remote**，导入上方 Raw 主链接。
+2. 右键导入的 `Windows-Clash-Verge` 配置卡片 → **编辑扩展配置**（建议绑定给当前配置专属使用，避免全局 Merge 影响其他订阅），粘贴以下**脱敏覆写模板**并替换为你的真实订阅链接：
+
+```yaml
+# Clash Verge Rev 本地 Merge 覆写模板（仅保留在本地，切勿上传公开仓库）
+proxy-providers:
+  airport:
+    type: http
+    url: "https://这里替换为你自己的机场订阅链接"
+    path: ./providers/airport.yaml
+    interval: 43200
+    proxy: DIRECT
+    header:
+      User-Agent:
+        - "ClashMeta"
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 5000
+      lazy: true
+```
+
+> 所有地区组与筛选组已开启 `include-all-providers: true`，保存覆写并启用配置后，机场节点会自动归类到对应地区自动测速组与全量组中，无需修改策略组列表。
+
+### 方式二：本地修改直接写入 `proxies` 节点模板
+
+如果不跟随远程 `#SUBSCRIBED` 自动更新，可下载 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 选择 **Local** 导入，右键 → **编辑文件**，找到 `proxies: []`，**务必删掉末尾的 `[]`（改为 `proxies:`）**，再按以下模板填入你的本地节点：
+
+```yaml
+proxies:
+  - name: "🇭🇰 香港节点 01"
+    type: ss
+    server: your-server.com
+    port: 443
+    cipher: aes-256-gcm
+    password: "your-password"
+    udp: true
+
+  - name: "🇺🇸 美国节点 01"
+    type: vless
+    server: your-server.com
+    port: 443
+    uuid: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+    network: tcp
+    tls: true
+    servername: your-server.com
+    client-fingerprint: chrome # Mihomo v1.19+ 请直接在节点或 override 中指定 uTLS 指纹
+    udp: true
+    # dialer-proxy: "🇭🇰 香港节点" # 可选：通过前置节点做链式代理落地
+
+  - name: "🇯🇵 日本节点 01"
+    type: hysteria2
+    server: your-server.com
+    port: 443
+    password: "your-password"
+    sni: your-server.com
+```
+
+> 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区自动测速组；其余地区或自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。
+
+### 方式三：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
+
+若希望把节点单独存放在一个本地 YAML 文件中（例如 `providers/nodes.yaml`），可取消 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 `# proxy-providers:` 段落的注释：
+
+- **本地节点文件格式（`./providers/nodes.yaml`）**：
+  ```yaml
+  proxies:
+    - name: "🇸🇬 新加坡节点 01"
+      type: trojan
+      server: your-server.com
+      port: 443
+      password: "your-password"
+      sni: your-server.com
+      udp: true
+  ```
+- 保存后启用配置即可。若需要在终端 CLI、WSL2、游戏、Docker 等不走系统代理的程序中使用，请在 Clash Verge Rev 中开启 **TUN 模式**（建议网络栈选择 `mixed` / `system` / `mips`，联机游戏或 P2P 较多时可在 TUN 设置中开启 `endpoint-independent-nat`）。
 
 ---
 
