@@ -110,7 +110,7 @@ proxy-providers:
       expected-status: 204
       interval: 600
       timeout: 3000
-      lazy: true
+      lazy: false
 ```
 
 > 所有地区组与筛选组已开启 `include-all-providers: true`，保存覆写并启用配置后，机场节点会自动归类到对应地区自动测速组与全量组中，无需修改策略组列表。
@@ -182,8 +182,8 @@ proxies:
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
 | `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，支持 `🌐 非港容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，可一键切至非港容灾 / 5 大地区 / 其它 / 全部节点；海外 DoH DNS 与通用规则跟随本组 |
-| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: true` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
-| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: true` | **非港四大核心区最低延迟容灾组**（`🇹🇼 台湾自动` / `🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动`，严格排除香港，自动屏蔽 `>=1.5x` 高倍率、实验与信息节点并配置 `empty-fallback: REJECT`）；供 `🎵 TikTok`、`🤖 AI服务` 等不支持香港的业务组默认首选，也可供流媒体/总控一键切换 |
+| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
+| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇹🇼 台湾自动` / `🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动`，严格排除香港，自动屏蔽 `>=1.5x` 高倍率、实验与信息节点并配置 `empty-fallback: REJECT`）；供 `🎵 TikTok`、`🤖 AI服务` 等不支持香港的业务组默认首选，也可供流媒体/总控一键切换 |
 | `🤖 AI服务` | `select` | 手选（默认 `🌐 非港容灾`，含台 / 新 / 日 / 美 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组，默认由 `🌐 非港容灾` 在台/新/日/美间 24 小时自动优选 1x 稳定节点 |
 | `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |

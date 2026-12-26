@@ -206,9 +206,9 @@ dns:
     '+.copilot.microsoft.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'www.bing.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'rule-set:AppleTV流媒体': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🌐 非港容灾', 'https://1.1.1.1/dns-query#🌐 非港容灾']
+    'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🌐 非港容灾', 'https://1.1.1.1/dns-query#🌐 非港容灾']
+    'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🌐 非港容灾', 'https://1.1.1.1/dns-query#🌐 非港容灾']
     'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.browserleaks.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.browserleaks.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
@@ -538,7 +538,7 @@ proxies: []
 #       expected-status: 204
 #       interval: 600
 #       timeout: 3000
-#       lazy: true
+#       lazy: false
 #   airport:
 #     type: http
 #     url: "https://这里填你的机场订阅链接"
@@ -558,7 +558,7 @@ proxies: []
 #       expected-status: 204
 #       interval: 600
 #       timeout: 3000
-#       lazy: true
+#       lazy: false
 
 proxy-groups:
 - name: 🚀 节点选择
@@ -584,7 +584,7 @@ proxy-groups:
   tolerance: 50
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   proxies:
     - 🇭🇰 香港自动
     - 🇺🇸 美国自动
@@ -600,7 +600,7 @@ proxy-groups:
   tolerance: 50
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   proxies:
     - 🇹🇼 台湾自动
     - 🇸🇬 新加坡自动
@@ -732,7 +732,7 @@ proxy-groups:
   tolerance: 20
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
@@ -757,7 +757,7 @@ proxy-groups:
   tolerance: 20
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
@@ -782,7 +782,7 @@ proxy-groups:
   tolerance: 20
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
@@ -807,7 +807,7 @@ proxy-groups:
   tolerance: 20
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
@@ -832,7 +832,7 @@ proxy-groups:
   tolerance: 20
   timeout: 3000
   max-failed-times: 2
-  lazy: true
+  lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
