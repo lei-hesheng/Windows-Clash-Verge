@@ -182,7 +182,7 @@ proxies:
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
 | `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，可一键切至 5 大地区/其它/全部节点；海外 DoH DNS 与通用规则跟随本组 |
-| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: true` | **仅保留五大核心区（香港 / 美国 / 新加坡 / 台湾 / 日本）**，屏蔽 `>=1.5x` 高倍率、实验与信息节点，不排除香港、支持 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
+| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: true` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
 | `🤖 AI服务` | `select` | 手选（默认 `🇹🇼 台湾节点`，含台 / 新 / 日 / 美 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组，默认由 `🇹🇼 台湾节点` 自动优选 1x 台湾稳定节点 |
 | `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |

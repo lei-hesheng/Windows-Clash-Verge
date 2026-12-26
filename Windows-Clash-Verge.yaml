@@ -584,10 +584,12 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
-  include-all-proxies: true
-  include-all-providers: true
-  filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)|🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)|🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)|🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)|🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)'
-  exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
+  proxies:
+    - 🇭🇰 香港自动
+    - 🇺🇸 美国自动
+    - 🇸🇬 新加坡自动
+    - 🇹🇼 台湾自动
+    - 🇯🇵 日本自动
 - name: 🤖 AI服务
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/ai-hd.png
@@ -707,6 +709,7 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
+  empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
   filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)'
@@ -731,6 +734,7 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
+  empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
   filter: '(?i)🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)'
@@ -755,6 +759,7 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
+  empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
   filter: '(?i)🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)'
@@ -779,6 +784,7 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
+  empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
   filter: '(?i)🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)'
@@ -803,6 +809,7 @@ proxy-groups:
   timeout: 3000
   max-failed-times: 2
   lazy: true
+  empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
   filter: '(?i)🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
