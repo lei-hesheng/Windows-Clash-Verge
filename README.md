@@ -8,7 +8,7 @@
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 [![Rule Providers](https://img.shields.io/badge/Rule%20Providers-32-orange?style=flat-square)](#六32-项远程规则集与错峰周期)
-[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-22-purple?style=flat-square)](#五22-个策略组架构说明)
+[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-23-purple?style=flat-square)](#五策略组架构说明23-个可见组--5-个隐藏自动测速子组--global)
 
 </div>
 
@@ -23,7 +23,7 @@
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true` 与长连接保活（`keep-alive-idle: 600`、`keep-alive-interval: 60`），兼顾桌面多任务并发与长连接稳定性。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
 - **🔒 DNS、TUN 与系统级防泄露架构**
-  - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🛡️ 自动容灾`，内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
+  - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
   - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
   - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
 - **🔋 32 项远程规则错峰更新（1 ~ 14 天）**
@@ -53,7 +53,7 @@ flowchart TD
     Stage6 -->|未命中| Stage7CN["7a. 中国大陆域名 (cn.mrs 提前截断)"]
     Stage7CN -->|国内流量| Direct2["🎯 全球直连"]
     Stage7CN -->|剩余流量| Stage7Tail["7b. 国际游戏 -> 微软服务 -> IP 检测 -> 2 项 classical"]
-    Stage7Tail -->|命中| TailPol["🎮 游戏 / 🛡️ 自动容灾 / 🎯 直连"]
+    Stage7Tail -->|命中| TailPol["🎮 游戏 / 🚀 节点选择 / 🎯 直连"]
     Stage7Tail -->|未命中| Stage8["8. 兜底: 国外流媒体 -> IP-CIDR(no-resolve) -> GEOIP,CN -> MATCH"]
     Stage8 --> Final["🐟 漏网之鱼"]
 ```
@@ -65,7 +65,7 @@ flowchart TD
 ```text
 Windows-Clash-Verge/
 ├── Windows-Clash-Verge.yaml  # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── icons/                    # 22 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
+├── icons/                    # 23 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
 ├── README.md                 # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md              # 桌面端适配与优化变更记录
 ├── LICENSE                   # MIT 开源许可证
@@ -148,7 +148,7 @@ proxies:
     sni: your-server.com
 ```
 
-> 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区自动测速组；其余地区或自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。
+> 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区组与全量组；其余地区或自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。日常手动切换只需在顶层 **`🚀 节点选择`** 中选择即可全局跟随。
 
 ### 方式三：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
 
@@ -176,32 +176,34 @@ proxies:
 
 ---
 
-## 五、22 个策略组架构说明
+## 五、策略组架构说明（23 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
 
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
-| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 聚合 5 大常用地区组，负责常规海外流量、IP 检测、通用代理与 DNS 代理通道 |
-| `🤖 AI服务` | `select` | 手选（含台 / 日 / 新 / 美） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认避开香港节点防封控） |
-| `💬 即时通讯` | `select` | 手选（5 地区 + 自动容灾） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
-| `🔍 谷歌服务` | `select` | 手选（自动容灾 + 5 地区） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
-| `▶️ YouTube` | `select` | 手选（自动容灾 + 5 地区） | YouTube 主站、音频、CDN 与相关媒体播放 |
-| `📸 社交媒体` | `select` | 手选（5 地区 + 自动容灾） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（日 / 台 / 新 / 美） | TikTok 专用分流组（默认避开香港节点） |
-| `🐱 GitHub` | `select` | 手选（5 地区 + 自动容灾） | GitHub 主站、Raw、Releases 与 GitHub API |
-| `🐟 漏网之鱼` | `select` | 手选（自动容灾 / 全球直连 / 5 地区） | 未被前置规则、CN 域名及 CN GeoIP 匹配的最终兜底流量 |
-| `🇭🇰 香港节点` | `url-test` | `interval: 600s` · `tolerance: 10ms` · `lazy: true` | 正则匹配香港节点，屏蔽到期/流量/官网等无效信息节点 |
-| `🇸🇬 新加坡节点` | `url-test` | `interval: 600s` · `tolerance: 10ms` · `lazy: true` | 正则匹配新加坡/狮城节点，屏蔽无效信息节点 |
-| `🇯🇵 日本节点` | `url-test` | `interval: 600s` · `tolerance: 10ms` · `lazy: true` | 正则匹配日本节点，屏蔽无效信息节点 |
-| `🇹🇼 台湾节点` | `url-test` | `interval: 600s` · `tolerance: 10ms` · `lazy: true` | 正则匹配台湾/台北/新北节点，屏蔽无效信息节点 |
-| `🇺🇸 美国节点` | `url-test` | `interval: 600s` · `tolerance: 10ms` · `lazy: true` | 正则匹配美国节点，屏蔽无效信息节点 |
-| `📺 国外媒体` | `select` | 手选（自动容灾 + 5 地区） | 整合 Netflix、Disney+、HBO/Max、Prime Video、Spotify、Hulu、巴哈姆特、Apple TV+ 等 |
-| `🍎 苹果服务` | `select` | 手选（默认直连，支持切换代理） | Apple 国际与商店非 CDN 核心域名（`苹果国内CDN` 已先行直连） |
-| `🎮 游戏平台` | `select` | 手选（默认直连，支持切换代理） | Steam / Epic / Xbox / PlayStation 等海外游戏商店与联机（已先行跳过 CN 游戏域名） |
-| `🏎️ 测速工具` | `select` | 手选（自动容灾 / 全球直连 / 5 地区） | Speedtest、Fast.com、Cloudflare Speedtest 等 |
-| `🌍 其它节点` | `select` | 全量节点减去 5 大地区与信息节点 | 汇总英国、德国、韩国、马来西亚等其余地区备用节点 |
-| `📡 全部节点` | `select` | 全量节点减去信息节点 | 用于快速查看与排查所有可用节点状态 |
+| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`） | 顶层核心入口：汇聚自动容灾、全部节点、5 大地区组、其它节点与直连；常规代理规则与海外 DoH DNS 均跟随本组 |
+| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 直接测速 5 大常用地区节点并自动故障转移，不与地区手动选择冲突 |
+| `🤖 AI服务` | `select` | 手选（台 / 日 / 新 / 美 / 其它 / 节点选择 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认避开香港节点防封控） |
+| `💬 即时通讯` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
+| `🔍 谷歌服务` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
+| `▶️ YouTube` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
+| `📸 社交媒体` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
+| `🎵 TikTok` | `select` | 手选（日 / 台 / 新 / 美 / 其它 / 节点选择 / 全部） | TikTok 专用分流组（默认避开香港节点） |
+| `🐱 GitHub` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
+| `🐟 漏网之鱼` | `select` | 手选（节点选择 / 自动容灾 / 全球直连 / 各地区 / 全部） | 未被前置规则、CN 域名及 CN GeoIP 匹配的最终兜底流量 |
+| `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true` `url-test`）+ 全部香港节点 | 默认自动选香港最低延迟节点，同时支持手动固定任意单个香港节点不回跳 |
+| `🇸🇬 新加坡节点` | `select` | 首项 `🇸🇬 新加坡自动`（`hidden: true` `url-test`）+ 全部新加坡节点 | 默认自动选新加坡最低延迟节点，支持手动固定单个节点 |
+| `🇯🇵 日本节点` | `select` | 首项 `🇯🇵 日本自动`（`hidden: true` `url-test`）+ 全部日本节点 | 默认自动选日本最低延迟节点，支持手动固定单个节点 |
+| `🇹🇼 台湾节点` | `select` | 首项 `🇹🇼 台湾自动`（`hidden: true` `url-test`）+ 全部台湾节点 | 默认自动选台湾最低延迟节点，支持手动固定单个节点 |
+| `🇺🇸 美国节点` | `select` | 首项 `🇺🇸 美国自动`（`hidden: true` `url-test`）+ 全部美国节点 | 默认自动选美国最低延迟节点，支持手动固定单个节点 |
+| `📺 国外媒体` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | 整合 Netflix、Disney+、HBO/Max、Prime Video、Spotify、Hulu、巴哈姆特、Apple TV+ 等 |
+| `🍎 苹果服务` | `select` | 手选（默认直连，支持切至节点选择 / 各地区 / 全部） | Apple 国际与商店非 CDN 核心域名（`苹果国内CDN` 已先行直连） |
+| `🎮 游戏平台` | `select` | 手选（默认直连，支持切至节点选择 / 各地区 / 全部） | Steam / Epic / Xbox / PlayStation 等海外游戏商店与联机（已先行跳过 CN 游戏域名） |
+| `🏎️ 测速工具` | `select` | 手选（节点选择 / 自动容灾 / 全球直连 / 各地区 / 全部） | Speedtest、Fast.com、Cloudflare Speedtest 等 |
+| `🌍 其它节点` | `select` | 全量节点减去 5 大地区与信息节点 | 汇总韩国、英国、德国、加拿大、西班牙等其余地区节点，已接入 `🚀 节点选择` 与全部业务组 |
+| `📡 全部节点` | `select` | 全量节点减去信息节点 | 汇总全部可用单节点，已接入 `🚀 节点选择` 与全部业务组，支持一键全局切至任意单节点 |
 | `🚫 广告拦截` | `select` | `REJECT` / `DIRECT` | 拦截 `秋风去广告` 与 `全局广告规则`，支持一键临时切直连 |
 | `🎯 全球直连` | `select` | `DIRECT` | 所有国内、局域网、CDN、微软、下载器及 BT 流量最终出口 |
+| `GLOBAL` | `select` | 首项 `🚀 节点选择` + 全部组与单节点 + `DIRECT`/`REJECT` | 供顶部切换「全局」模式使用，避免未手动调整时默认直连 `DIRECT` 导致外网断开 |
 
 ---
 
@@ -251,7 +253,7 @@ proxies:
 3. **桌面端稳定性与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 600`、`keep-alive-interval: 60`、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
-6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变（兼顾与手机端规则互通）的基础上，将 22 个 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
+6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变的基础上，将 23 个可见策略组 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
 
 ---
 
