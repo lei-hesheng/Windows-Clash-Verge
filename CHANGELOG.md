@@ -14,6 +14,7 @@
   - 针对微信 / QQ / 企微仅放行 `UDP`（保留内置浏览器网页走广告/代理分流），针对 `Discord.exe` / `Telegram.exe` 仅放行 `UDP` 走 `💬 即时通讯`，防止 Stage 4 WebRTC `REJECT-DROP` 误杀桌面音视频通话；
   - 新增 `qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷进程直连，防止大文件/P2P 下载消耗代理流量。
 - **节点模板示例增强**：在 `proxies` 与 `proxy-providers` 注释示例中补充 Mihomo v1.19+ 规范的 `client-fingerprint`、`dialer-proxy` 链式代理与 `override` 用法（经实测验证，Mihomo v1.19.35 已移除全局 `global-client-fingerprint`，需按节点或 Provider 覆写配置）。
+- **文档模板完善**：在 `README.md` 补充完整的 Clash Verge Merge 覆写注入模板（含 `proxy: DIRECT`、`header` 与 `health-check`）、本地 `proxies`（SS / VLESS / Hysteria2）节点模板以及 `providers/nodes.yaml` 外部文件模板说明。
 
 ---
 
