@@ -2,7 +2,7 @@
 
 # Windows-Clash-Verge
 
-**面向 Windows 端 Clash Verge Rev（Mihomo / Clash.Meta 内核）的高性能、防泄露、纯规则分流配置模板**
+**面向 Windows 端 Clash Verge Rev（Mihomo / Clash.Meta 内核）的高性能、DNS 防泄露、纯规则分流配置模板**
 
 [![Client](https://img.shields.io/badge/Client-Clash%20Verge%20Rev-blue?style=flat-square)](https://github.com/clash-verge-rev/clash-verge-rev)
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
@@ -22,7 +22,7 @@
   - 核心远程规则采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名长度相关，与规则体量无关。
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
-- **🔒 DNS、TUN 与系统级防泄露架构**
+- **🔒 DNS 防泄露与 TUN 严格路由架构**
   - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
   - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
   - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
@@ -251,7 +251,7 @@ proxies:
 ## 七、Stash → Clash Verge (Mihomo) 适配与桌面优化说明
 
 1. **移除 Stash 专属参数与规则类型**：移除 17 条规则末尾的 `,no-track` 与 `PROTOCOL,STUN` 规则，保留 `REJECT` 与 `REJECT-DROP`（Mihomo 原生支持）。
-2. **DNS 与 TUN 防泄露体系重构**：`follow-rule: true` 改为 `respect-rules: true` 并关闭 `prefer-h3`；`default-nameserver` 升级为纯 IP DoT/DoH 无明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式标注 `#DIRECT`；`nameserver` 强制 `#🛡️ 自动容灾` 绑定 Google/Cloudflare DoH；剔除混合规则集避免海外域名误走国内 DNS；新增 `tun`（`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）、`hosts` 四大 DoH IP 固定与 Stage 1/2 规则补全（含 `AI语音IP段` 补充 `,no-resolve`）。
+2. **DNS 防泄露与 TUN 体系重构**：`follow-rule: true` 改为 `respect-rules: true` 并关闭 `prefer-h3`；`default-nameserver` 升级为纯 IP DoT/DoH 无明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式标注 `#DIRECT`；`nameserver` 强制 `#🛡️ 自动容灾` 绑定 Google/Cloudflare DoH；剔除混合规则集避免海外域名误走国内 DNS；新增 `tun`（`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）、`hosts` 四大 DoH IP 固定与 Stage 1/2 规则补全（含 `AI语音IP段` 补充 `,no-resolve`）。
 3. **桌面端稳定性、24 小时防断连与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`、`geo-auto-update: true`（168 小时周期）、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。

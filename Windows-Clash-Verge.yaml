@@ -41,7 +41,7 @@ hosts:
   # 迁移自原 Stash proxy-hosts，由 Mihomo hosts + use-hosts 接管域名重写
   services.googleapis.cn: services.googleapis.com
 
-# TUN 虚拟网卡防泄露默认参数（注：若 Clash Verge Rev UI 开启对应设置，UI 开关优先级更高，请同步在 UI 开启「严格路由」并关闭「IPv6」）
+# TUN 虚拟网卡 DNS 防泄露与严格路由默认参数（注：若 Clash Verge Rev UI 开启对应设置，UI 开关优先级更高，请同步在 UI 开启「严格路由」并关闭「IPv6」）
 tun:
   enable: true
   stack: mixed
