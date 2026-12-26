@@ -180,25 +180,25 @@ proxies:
 
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
-| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`） | 顶层核心入口：汇聚自动容灾、全部节点、5 大地区组、其它节点与直连；常规代理规则与海外 DoH DNS 均跟随本组 |
-| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 直接测速 5 大常用地区节点并自动故障转移，不与地区手动选择冲突 |
-| `🤖 AI服务` | `select` | 手选（台 / 日 / 新 / 美 / 其它 / 节点选择 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认避开香港节点防封控） |
-| `💬 即时通讯` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
-| `🔍 谷歌服务` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
-| `▶️ YouTube` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
-| `📸 社交媒体` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（日 / 台 / 新 / 美 / 其它 / 节点选择 / 全部） | TikTok 专用分流组（默认避开香港节点） |
-| `🐱 GitHub` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
-| `🐟 漏网之鱼` | `select` | 手选（节点选择 / 自动容灾 / 全球直连 / 各地区 / 全部） | 未被前置规则、CN 域名及 CN GeoIP 匹配的最终兜底流量 |
-| `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true` `url-test`）+ 全部香港节点 | 默认自动选香港最低延迟节点，同时支持手动固定任意单个香港节点不回跳 |
-| `🇸🇬 新加坡节点` | `select` | 首项 `🇸🇬 新加坡自动`（`hidden: true` `url-test`）+ 全部新加坡节点 | 默认自动选新加坡最低延迟节点，支持手动固定单个节点 |
-| `🇯🇵 日本节点` | `select` | 首项 `🇯🇵 日本自动`（`hidden: true` `url-test`）+ 全部日本节点 | 默认自动选日本最低延迟节点，支持手动固定单个节点 |
-| `🇹🇼 台湾节点` | `select` | 首项 `🇹🇼 台湾自动`（`hidden: true` `url-test`）+ 全部台湾节点 | 默认自动选台湾最低延迟节点，支持手动固定单个节点 |
-| `🇺🇸 美国节点` | `select` | 首项 `🇺🇸 美国自动`（`hidden: true` `url-test`）+ 全部美国节点 | 默认自动选美国最低延迟节点，支持手动固定单个节点 |
-| `📺 国外媒体` | `select` | 手选（节点选择 / 自动容灾 / 5 地区 / 其它 / 全部） | 整合 Netflix、Disney+、HBO/Max、Prime Video、Spotify、Hulu、巴哈姆特、Apple TV+ 等 |
-| `🍎 苹果服务` | `select` | 手选（默认直连，支持切至节点选择 / 各地区 / 全部） | Apple 国际与商店非 CDN 核心域名（`苹果国内CDN` 已先行直连） |
-| `🎮 游戏平台` | `select` | 手选（默认直连，支持切至节点选择 / 各地区 / 全部） | Steam / Epic / Xbox / PlayStation 等海外游戏商店与联机（已先行跳过 CN 游戏域名） |
-| `🏎️ 测速工具` | `select` | 手选（节点选择 / 自动容灾 / 全球直连 / 各地区 / 全部） | Speedtest、Fast.com、Cloudflare Speedtest 等 |
+| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，可一键切至全部节点/5大地区/其它节点；海外 DoH DNS 与通用规则跟随本组 |
+| `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 屏蔽 `>=1.5x` 高倍率与实验节点，按需每 10 分钟测速优选最低延迟（香港低延迟优先，不与手选地区冲突）；绝大多数业务默认首选 |
+| `🤖 AI服务` | `select` | 手选（台 / 日 / 新 / 美 / 其它 / 节点选择 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认台湾以避开香港风控） |
+| `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
+| `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
+| `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
+| `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
+| `🎵 TikTok` | `select` | 手选（日 / 台 / 新 / 美 / 其它 / 节点选择 / 全部） | TikTok 专用分流组（默认日本以避开香港风控） |
+| `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
+| `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 直连 / 地区 / 全部） | 未被前置规则、CN 域名及 CN GeoIP 匹配的最终兜底流量 |
+| `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true` 排除 `>=1.5x`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
+| `🇸🇬 新加坡节点` | `select` | 首项 `🇸🇬 新加坡自动`（`hidden: true` 排除 `>=1.5x`）+ 全部新加坡节点 | 默认自动选 1x 新加坡最低延迟节点，支持手动固定单个节点 |
+| `🇯🇵 日本节点` | `select` | 首项 `🇯🇵 日本自动`（`hidden: true` 排除 `>=1.5x`）+ 全部日本节点 | 默认自动选 1x 日本最低延迟节点，支持手动固定单个节点 |
+| `🇹🇼 台湾节点` | `select` | 首项 `🇹🇼 台湾自动`（`hidden: true` 排除 `>=1.5x`）+ 全部台湾节点 | 默认自动选 1x 台湾最低延迟节点，支持手动固定单个节点 |
+| `🇺🇸 美国节点` | `select` | 首项 `🇺🇸 美国自动`（`hidden: true` 排除 `>=1.5x`）+ 全部美国节点 | 默认自动选 1x 美国最低延迟节点，支持手动固定单个节点 |
+| `📺 国外媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 地区 / 其它 / 全部） | 整合 Netflix、Disney+、HBO/Max、Prime Video、Spotify、Hulu、巴哈姆特、Apple TV+ 等 |
+| `🍎 苹果服务` | `select` | 手选（默认直连，支持切至自动容灾 / 节点选择 / 地区 / 全部） | Apple 国际与商店非 CDN 核心域名（`苹果国内CDN` 已先行直连） |
+| `🎮 游戏平台` | `select` | 手选（默认直连，支持切至自动容灾 / 节点选择 / 地区 / 全部） | Steam / Epic / Xbox / PlayStation 等海外游戏商店与联机（已先行跳过 CN 游戏域名） |
+| `🏎️ 测速工具` | `select` | 手选（默认 `🛡️ 自动容灾`，含节点选择 / 直连 / 地区 / 全部） | Speedtest、Fast.com、Cloudflare Speedtest 等 |
 | `🌍 其它节点` | `select` | 全量节点减去 5 大地区与信息节点 | 汇总韩国、英国、德国、加拿大、西班牙等其余地区节点，已接入 `🚀 节点选择` 与全部业务组 |
 | `📡 全部节点` | `select` | 全量节点减去信息节点 | 汇总全部可用单节点，已接入 `🚀 节点选择` 与全部业务组，支持一键全局切至任意单节点 |
 | `🚫 广告拦截` | `select` | `REJECT` / `DIRECT` | 拦截 `秋风去广告` 与 `全局广告规则`，支持一键临时切直连 |
