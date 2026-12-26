@@ -175,6 +175,11 @@ proxies:
 > 3. **关闭全局 DNS 覆写**：确认未在客户端 **设置** 中开启独立覆盖 `DNS` 的全局覆写选项，以免顶替本配置内置的分流 DoH 策略。
 > 4. **关闭浏览器独立加密 DNS**：Chrome / Edge 建议关闭「使用安全 DNS（Secure DNS）」，防止浏览器自发直连阿里/DNSPod DoH 绕过 Clash Verge 规则引擎；若使用局域网直连或终端工具，必要时可在管理员终端关闭 Windows 智能多宿主解析（SMHNR）。
 
+> [!NOTE]
+> **冷启动测速与直连显示说明（正常机制，非线路异常）**：
+> 1. **冷启动前约 10 秒容灾组测速超时**：为保持 `🛡️ 自动容灾`（5 项）与 `🌐 非港容灾`（4 项）的极简界面，配置在 `proxy-providers` 之上嵌套了区域 `url-test` 子组。软件刚冷启动的并发初始化窗口（`t = 0~10s`）内，Mihomo 内核 `url-test` 的 `10 秒` `fastSingle` 缓存可能短暂命中 `empty-fallback: REJECT`（若距上次启动超过 12 小时触发订阅重新拉取与首轮并发探活，加载也会耗时数秒）。**等待约 10~15 秒后再次测速即可全部出数**，此后全天 24 小时后台主动探活（`lazy: false`）与自动容灾不受任何影响。
+> 2. **`DIRECT` 直连不显示延迟数字**：Clash Verge Rev 客户端前端特意隐藏了内置 `DIRECT` / `REJECT` 等预设项的延迟与测速按钮，不影响国内直连分流本身；如需在 `🚀 节点选择` / `🍎 苹果服务` 等上层组测出 `🎯 全球直连` 延迟，请保持客户端 **设置 → 默认测速链接** 为国内可直连 URL（如默认的 `http://cp.cloudflare.com/generate_204`）。
+
 ---
 
 ## 五、策略组架构说明（24 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
@@ -251,7 +256,7 @@ proxies:
 ## 七、Stash → Clash Verge (Mihomo) 适配与桌面优化说明
 
 1. **移除 Stash 专属参数与规则类型**：移除 17 条规则末尾的 `,no-track` 与 `PROTOCOL,STUN` 规则，保留 `REJECT` 与 `REJECT-DROP`（Mihomo 原生支持）。
-2. **DNS 防泄露与 TUN 体系重构**：`follow-rule: true` 改为 `respect-rules: true` 并关闭 `prefer-h3`；`default-nameserver` 升级为纯 IP DoT/DoH 无明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式标注 `#DIRECT`；`nameserver` 强制 `#🛡️ 自动容灾` 绑定 Google/Cloudflare DoH；剔除混合规则集避免海外域名误走国内 DNS；新增 `tun`（`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）、`hosts` 四大 DoH IP 固定与 Stage 1/2 规则补全（含 `AI语音IP段` 补充 `,no-resolve`）。
+2. **DNS 防泄露与 TUN 体系重构**：`follow-rule: true` 改为 `respect-rules: true` 并关闭 `prefer-h3`；`default-nameserver` 升级为纯 IP DoT/DoH 无明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式标注 `#DIRECT`；`nameserver` 显式绑定 Google/Cloudflare DoH（默认走 `#🚀 节点选择`，非港 AI/TikTok 规则集走 `#🌐 非港容灾`）；剔除混合规则集避免海外域名误走国内 DNS；新增 `tun`（`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）、`hosts` 四大 DoH IP 固定与 Stage 1/2 规则补全（含 `AI语音IP段` 补充 `,no-resolve`）。
 3. **桌面端稳定性、24 小时防断连与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`、`geo-auto-update: true`（168 小时周期）、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
