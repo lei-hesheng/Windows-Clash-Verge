@@ -65,7 +65,7 @@ flowchart TD
 ```text
 Windows-Clash-Verge/
 ├── Windows-Clash-Verge.yaml  # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── icons/                    # 22 个统一圆角白底微边框策略组图标（按 commit SHA 固化防旧缓存）
+├── icons/                    # 22 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
 ├── README.md                 # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md              # 桌面端适配与优化变更记录
 ├── LICENSE                   # MIT 开源许可证
@@ -251,7 +251,7 @@ proxies:
 3. **桌面端稳定性与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 600`、`keep-alive-interval: 60`、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
-6. **策略组图标视觉统一**：在保持原有策略组名称与 Emoji 不变（兼顾与手机端规则互通）的基础上，将 22 个 `icon:` 图标全部重制为统一尺寸、圆角、留白与微边框的「圆角白底卡片风」并托管至本仓库 `icons/` 目录（绑定固定 Commit Hash 防止客户端旧缓存不刷新）。
+6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变（兼顾与手机端规则互通）的基础上，将 22 个 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
 
 ---
 
@@ -260,7 +260,8 @@ proxies:
 本配置模板的规则体系得益于以下优秀的开源项目与维护者，特此致谢：
 
 - [lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing) — 上游 Stash 规则体系、分流漏斗设计与策略组架构母本
-- [Koolson/Qure](https://github.com/Koolson/Qure) — 提供本仓库统一风格图标所基于的同源彩色图标素材
+- [simple-icons/simple-icons](https://github.com/simple-icons/simple-icons) & [lipis/flag-icons](https://github.com/lipis/flag-icons) — 提供本仓库 `512×512` 高清纯矢量策略组与地区旗帜图标所基于的官方 SVG 矢量源文件
+- [Koolson/Qure](https://github.com/Koolson/Qure) — 早期策略组图标参考与灵感来源
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) — 高性能 Clash.Meta / Mihomo 代理内核
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) — 提供高效 `.mrs` 二进制规则集
 - [Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/) — 提供 Apple/Microsoft CDN、AI 语音 IP 与精细直连补充规则
