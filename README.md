@@ -266,16 +266,28 @@ proxies:
 
 ## 八、上游致谢与开源协议
 
-本配置模板的规则体系得益于以下优秀的开源项目与维护者，特此致谢：
+本配置模板的规则体系、分流数据、客户端生态与矢量图标资产得益于以下优秀的开源项目与维护者，特此致谢：
 
-- [lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing) — 上游 Stash 规则体系、分流漏斗设计与策略组架构母本
-- [simple-icons/simple-icons](https://github.com/simple-icons/simple-icons) & [lipis/flag-icons](https://github.com/lipis/flag-icons) — 提供本仓库 `512×512` 高清纯矢量策略组与地区旗帜图标所基于的官方 SVG 矢量源文件
-- [Koolson/Qure](https://github.com/Koolson/Qure) — 早期策略组图标参考与灵感来源
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) — 高性能 Clash.Meta / Mihomo 代理内核
-- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) — 提供高效 `.mrs` 二进制规则集
-- [Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/) — 提供 Apple/Microsoft CDN、AI 语音 IP 与精细直连补充规则
-- [TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) — 提供高精准度秋风国内去广告规则
-- [clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev) — Windows 端 Clash Verge Rev 客户端
+### 1. 配置母本与生态支撑
+- **[lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing)** — 上游 Stash 配置母本（8 阶段分流漏斗设计、策略组架构与规则编排体系来源）
+- **[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)** — 高性能 Clash.Meta / Mihomo 代理内核（提供 `.mrs` Radix Trie 规则引擎、Fake-IP、DNS 分流、TUN 严格路由与现代代理协议支持）
+- **[clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)** — Windows 端 Clash Verge Rev 客户端与扩展配置（Merge）运行载体
+- **[Stash](https://stash.ws/)**（[官方文档](https://stash.wiki/)）— 上游配置原始目标平台与分流语法生态参考
+
+### 2. 规则集与 GeoIP / GeoSite 开源数据上游（32 项 `rule-providers` 与 `geox-url`）
+- **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** — 提供 `27` 项二进制 `.mrs` 规则集及 `geox-url` 中的 `geoip.dat`、`geoip.metadb`、`geosite.dat` 与 `GeoLite2-ASN.mmdb` 数据库
+- **[Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/)** / **[SukkaW/Surge](https://github.com/SukkaW/Surge)** — 提供 `苹果国内CDN`、`微软国内CDN`、`Sukka直连规则` 与 `AI语音IP段`（`4` 项规则集）及规则分流参考
+- **[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)** — 提供高精准度「秋风去广告」`.mrs` 规则，专注拦截国内常用 App 开屏广告与内置追踪 SDK
+- **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为 Sukka 国内 Apple / Microsoft CDN 等上游列表提供基础域名数据源
+
+### 3. 策略组矢量图标资产与构建工具（24 枚 `512×512` 图标）
+- **[simple-icons/simple-icons](https://github.com/simple-icons/simple-icons)** — 提供 Apple、OpenAI、YouTube、Instagram、TikTok、GitHub、Telegram、Steam、Speedtest 等品牌官方矢量轮廓
+- **[devicons/devicon](https://github.com/devicons/devicon)** — 提供四色标准 Google `G` 矢量图形路径
+- **[lipis/flag-icons](https://github.com/lipis/flag-icons)** — 提供中国香港、新加坡、日本、台湾、美国等圆形地区旗帜标准矢量源文件
+- **[twbs/icons (Bootstrap Icons)](https://github.com/twbs/icons)** — 提供 `rocket-takeoff-fill`、`shield-fill-check` 等界面图标矢量参考
+- **[twitter/twemoji](https://github.com/twitter/twemoji)**（社区持续维护：[jdecked/twemoji](https://github.com/jdecked/twemoji)）— 提供世界大洲地球矢量轮廓参考（CC-BY 4.0 协议）
+- **[Koolson/Qure](https://github.com/Koolson/Qure)** — 早期策略组图标参考与视觉灵感来源
+- **[RazrFalcon/resvg](https://github.com/RazrFalcon/resvg)**（`resvg-py`）、**[python-pillow/Pillow](https://github.com/python-pillow/Pillow)** 与 **[numpy/numpy](https://github.com/numpy/numpy)** — 用于将纯矢量 SVG 图标高精度原生渲染与后处理为统一 `512×512` 圆角卡片 PNG 资产
 
 ### 免责声明
 

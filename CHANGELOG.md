@@ -2,6 +2,10 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-26] 补全所有引用开源项目的上游致谢
+
+- **完善 `README.md` 第八节上游致谢**：按「配置母本与生态支撑」「规则集与 GeoIP/GeoSite 开源数据上游」「策略组矢量图标资产与构建工具」三大类补全全部引用的开源项目（含 `SukkaW/Surge`、`felixonmars/dnsmasq-china-list`、`devicons`、`Bootstrap Icons`、`twemoji`、`resvg`、`Pillow`、`numpy`、`Stash` 等）。
+
 ## [2026-12-26] 补充冷启动 10 秒热身期与直连延迟显示说明
 
 - **完善 `README.md` 使用说明**：在第四节补充软件冷启动前 ~10 秒内嵌 `url-test` `fastSingle` 热身期（方案 A 保持极简 5 项 / 4 项面板与 `empty-fallback: REJECT`）以及 Clash Verge Rev 对 `DIRECT` 预设项隐藏延迟数字的说明，并同步校准第七节 DoH 出口组描述。
