@@ -22,11 +22,10 @@
   - 核心远程规则采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名长度相关，与规则体量无关。
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true` 与长连接保活（`keep-alive-idle: 600`、`keep-alive-interval: 60`），兼顾桌面多任务并发与长连接稳定性。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
-- **🔒 DNS、Sniffer 与持久化防泄露**
-  - 启用 `Fake-IP` + `respect-rules: true` + `direct-nameserver`（`direct-nameserver-follow-policy: true`）+ `cache-algorithm: arc`，确保海外 DoH 走代理、国内及进程直连流量严格走国内 DoH；内置 `hosts` 引导解析阿里 / DNSPod DoH 与 `services.googleapis.cn` 域名重写。
-  - `fake-ip-filter` 在保留手机端局域网/网银/NAS 清单基础上，补充 Windows 桌面端所需的反向解析（`.in-addr.arpa` / `.ip6.arpa`）、系统校时（`time.windows.com`）、企微本地登录、Steam 下载 CDN 与 WSL2 / Docker 本地域。
-  - 启用 `sniffer`（全局 `override-destination: false`、明文 `HTTP` 开启目标重写、流媒体 `force-domain`），确保 Windows TUN 模式下域名规则与非 CN QUIC（`UDP/443`）阻断精准生效。
-  - 开启 `profile.store-selected` 与 `profile.store-fake-ip`，重启客户端不丢失手选节点与 Fake-IP 映射。
+- **🔒 DNS、TUN 与系统级防泄露架构**
+  - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🛡️ 自动容灾`，内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
+  - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
+  - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
 - **🔋 32 项远程规则错峰更新（1 ~ 14 天）**
   - 全部 32 个 `rule-providers` 的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布，避免集中拉取引发更新超时或限流。
 - **🎯 纯净占位与现代协议支持**
@@ -166,7 +165,14 @@ proxies:
       sni: your-server.com
       udp: true
   ```
-- 保存后启用配置即可。若需要在终端 CLI、WSL2、游戏、Docker 等不走系统代理的程序中使用，请在 Clash Verge Rev 中开启 **TUN 模式**（建议网络栈选择 `mixed` / `system` / `mips`，联机游戏或 P2P 较多时可在 TUN 设置中开启 `endpoint-independent-nat`）。
+- 保存后启用配置即可。
+
+> [!IMPORTANT]
+> **Windows Clash Verge Rev 防 DNS 泄露必查清单（客户端 UI 会覆写 YAML 中部分底层开关）**：
+> 1. **开启严格路由**：进入 **设置 → TUN 模式（右侧齿轮图标）**，开启 **`严格路由 (Strict Route)`**，确认 **`DNS 劫持`** 包含 `any:53` 与 `tcp://any:53`，并确保 **服务模式（Service Mode）** 已安装且为运行状态（绿色）。未开启 `严格路由` 时，Windows 多宿主并发解析（SMHNR）会绕过 TUN 直接向物理网卡路由器网关发起明文 DNS 查询导致泄露。
+> 2. **建议关闭客户端 IPv6 开关**：进入 **设置 → Clash 设置**，将 **`IPv6`** 关闭。实测表明 Clash Verge Rev 开启 UI `IPv6` 后会强制覆写配置里的 `ipv6: false` 与 `dns.ipv6: false` 为 `true`，若本地宽带路由器下发了 IPv6 链路 DNS（如 `fe80::1`），极易触发 IPv6 链路级 DNS 泄露。
+> 3. **关闭全局 DNS 覆写**：确认未在客户端 **设置** 中开启独立覆盖 `DNS` 的全局覆写选项，以免顶替本配置内置的分流 DoH 策略。
+> 4. **关闭浏览器独立加密 DNS**：Chrome / Edge 建议关闭「使用安全 DNS（Secure DNS）」，防止浏览器自发直连阿里/DNSPod DoH 绕过 Clash Verge 规则引擎；若使用局域网直连或终端工具，必要时可在管理员终端关闭 Windows 智能多宿主解析（SMHNR）。
 
 ---
 
@@ -241,7 +247,7 @@ proxies:
 ## 七、Stash → Clash Verge (Mihomo) 适配与桌面优化说明
 
 1. **移除 Stash 专属参数与规则类型**：移除 17 条规则末尾的 `,no-track` 与 `PROTOCOL,STUN` 规则，保留 `REJECT` 与 `REJECT-DROP`（Mihomo 原生支持）。
-2. **DNS 架构全面适配与补全**：`follow-rule: true` 改为 `respect-rules: true`，补充 `direct-nameserver` + `direct-nameserver-follow-policy: true`、`cache-algorithm: arc`、`use-hosts: true`、`use-system-hosts: true`，并将 `proxy-hosts` 迁入 `hosts`。
+2. **DNS 与 TUN 防泄露体系重构**：`follow-rule: true` 改为 `respect-rules: true` 并关闭 `prefer-h3`；`default-nameserver` 升级为纯 IP DoT/DoH 无明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式标注 `#DIRECT`；`nameserver` 强制 `#🛡️ 自动容灾` 绑定 Google/Cloudflare DoH；剔除混合规则集避免海外域名误走国内 DNS；新增 `tun`（`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）、`hosts` 四大 DoH IP 固定与 Stage 1/2 规则补全（含 `AI语音IP段` 补充 `,no-resolve`）。
 3. **桌面端稳定性与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 600`、`keep-alive-interval: 60`、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。

@@ -2,6 +2,22 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-26] 重构防 DNS 泄露体系与 Windows TUN 严格路由适配
+
+### Changed / Fixed
+- **全加密 DNS 与出站隔离重构**：
+  - `default-nameserver` 升级为纯 IP 加密 DoT/DoH（`tls://223.5.5.5`、`tls://1.12.12.12`、`https://223.5.5.5/dns-query`、`https://1.12.12.12/dns-query`），彻底移除明文 `UDP/53`。
+  - `proxy-server-nameserver` 与 `direct-nameserver` 显式追加 `#DIRECT` 标签走中国大陆加密 DoH，配合 `respect-rules: true`、`prefer-h3: false` 与 `listen: 127.0.0.1:1053`、`fake-ip-filter-mode: blacklist` 避免自举与规则死锁。
+  - `nameserver` 显式将 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 绑定 `#🛡️ 自动容灾`，并在 `hosts` 中预设 4 个 DoH 域名 IP，防止启动与冷缓存阶段回退直连或自举泄密。
+- **精细化重构 `nameserver-policy` 分层**：
+  - 剔除原本指向国内 DNS 但内含大量境外域名的宽泛规则集（`苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`）与私网规则误导，改用精准的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及明确的 Steam / 网易 / Office 国内 CDN；
+  - 将境外规则集（`AI国际域名`、`TikTok服务`、`常见代理域名`、`AppleTV流媒体`、`苹果智能AI`）与常见 DNS/IP 泄露检测域名置于国内规则之前强制走代理加密 DNS，同时在 `.cn` 与 `中国大陆域名` 之后承接 `IP归属地检测` 与 `网速测试服务`，兼顾防泄露与国内工具访问。
+  - 为 `*.internal`、`*.mshome.net`、`host.docker.internal`、`+.in-addr.arpa`、`+.ip6.arpa` 指定 `system` 解析。
+- **TUN、Stage 1 与 Stage 2 加固**：新增 `tun` 配置段（`enable: true`、`stack: mixed`、`auto-route: true`、`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）；Stage 1 补充 `8.8.4.4`、`1.0.0.1` 及对应 IPv6 / `DOMAIN-SUFFIX` 规则；Stage 2 为 `AI语音IP段` 补充 `,no-resolve` 防止触发额外 DNS 解析。
+- **文档补充**：在 `README.md` 补充 Clash Verge Rev Windows 防 DNS 泄露客户端 UI 必查清单（严格路由、关闭 UI IPv6 联动覆写、服务模式、关闭浏览器独立安全 DNS）。
+
+---
+
 ## [2026-12-26] 统一策略组视觉图标（圆角白底微边框卡片风）
 
 ### Changed

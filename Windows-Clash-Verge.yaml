@@ -23,8 +23,25 @@ hosts:
   doh.pub:
     - 1.12.12.12
     - 120.53.53.53
+  dns.google:
+    - 8.8.8.8
+    - 8.8.4.4
+  cloudflare-dns.com:
+    - 1.1.1.1
+    - 1.0.0.1
   # 迁移自原 Stash proxy-hosts，由 Mihomo hosts + use-hosts 接管域名重写
   services.googleapis.cn: services.googleapis.com
+
+# TUN 虚拟网卡防泄露默认参数（注：若 Clash Verge Rev UI 开启对应设置，UI 开关优先级更高，请同步在 UI 开启「严格路由」并关闭「IPv6」）
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
 
 # 流量嗅探：复刻 Stash 默认域名嗅探能力并针对 Windows 桌面 TUN 优化
 sniffer:
@@ -60,32 +77,44 @@ sniffer:
 
 dns:
   enable: true
+  listen: 127.0.0.1:1053
   enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
   ipv6: false
-  respect-rules: true # 对应原 Stash follow-rule: true，使海外 DoH 按 rules 分流走代理
+  prefer-h3: false             # 官方建议 respect-rules: true 时勿开 prefer-h3，防止 DoH HTTP/3 回退异常或泄露
+  respect-rules: true          # 对应原 Stash follow-rule: true，使 DNS 查询严格遵守 rules 分流规则
   use-hosts: true
   use-system-hosts: true
   cache-algorithm: arc
-  fake-ip-range: 198.18.0.1/16
 
+  # 1. 引导 DNS（Bootstrap）：纯 IP 加密 DoT/DoH，彻底消除明文 UDP/53 查询
   default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-    - 223.6.6.6
-    - 1.12.12.12
+    - tls://223.5.5.5
+    - tls://1.12.12.12
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
 
+  # 2. 代理节点域名专用 DNS：显式直连中国大陆加密 DoH，防止 respect-rules 启动死锁与明文探测
   proxy-server-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+    - https://doh.pub/dns-query#DIRECT
 
+  # 3. DIRECT 出站重解析 DNS：直连域名走中国大陆加密 DoH 获取最优本地 CDN
   direct-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+    - https://dns.alidns.com/dns-query#DIRECT
+    - https://doh.pub/dns-query#DIRECT
   direct-nameserver-follow-policy: true
 
+  # 4. 默认/境外通用 DNS：仅走 Google / Cloudflare 加密 DoH 并显式绑定代理策略组（#🛡️ 自动容灾）
   nameserver:
-    - https://8.8.8.8/dns-query
-    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query#🛡️ 自动容灾
+    - https://1.1.1.1/dns-query#🛡️ 自动容灾
+    - https://dns.google/dns-query#🛡️ 自动容灾
+    - https://cloudflare-dns.com/dns-query#🛡️ 自动容灾
 
   fake-ip-filter:
     - '*.lan'
@@ -144,82 +173,96 @@ dns:
     - 'host.docker.internal'
 
   nameserver-policy:
-    # 局域网
+    # 1. 局域网、私有地址、WSL2/Docker 与反向解析（仅本机/路由器解析，不泄露到公网 DNS）
     '*.lan': system
     '*.local': system
     '*.localdomain': system
     '*.home.arpa': system
+    '*.internal': system
+    '*.mshome.net': system
+    'host.docker.internal': system
+    '+.in-addr.arpa': system
+    '+.ip6.arpa': system
 
-    # 代理域名（精确/通配优先级高于下方 rule-set:苹果服务域名 / +.cn）
-    'services.googleapis.cn': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.googleapis.cn': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.gstatic.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'tv.apple.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'guzzoni.apple.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.smoot.apple.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.siri.apple.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'apple-relay.apple.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.copilot.microsoft.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'www.bing.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'rule-set:AppleTV流媒体': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
+    # 2. 高优先级境外服务例外（置于 .cn 与国内规则集之前，强制走 Google / Cloudflare 加密 DoH）
+    'services.googleapis.cn': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.googleapis.cn': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.gstatic.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'tv.apple.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'guzzoni.apple.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.smoot.apple.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.siri.apple.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'apple-relay.apple.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.copilot.microsoft.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'www.bing.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:AppleTV流媒体': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.browserleaks.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.browserleaks.org': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ipleak.net': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ipleak.org': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.dnsleaktest.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.dnscheck.tools': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.whoer.net': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ippure.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ping0.cc': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ipcheck.ing': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ip.sb': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.skk.moe': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.speedtest.net': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.ooklaserver.net': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'speed.cloudflare.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    '+.fast.com': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
 
-    # 国内及连通性检测
-    'captive.apple.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.msftconnecttest.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.msftncsi.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.cn': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.xn--fiqs8s': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.xn--fiqz9s': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.ip138.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.ipip.net': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.cip.cc': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.ip.tool.lu': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
+    # 3. 中国大陆域名、系统探活与国内直连 CDN（直连中国大陆加密 DoH，不外泄国内查询）
+    'captive.apple.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.msftconnecttest.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.msftncsi.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.ip138.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.ipip.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.cip.cc': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.ip.tool.lu': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.steamcontent.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.steamserver.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.necdn.leihuo.netease.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'res.cdn.office.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'res-1.cdn.office.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'res-2.cdn.office.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'res-h3.public.cdn.office.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.srv.nintendo.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.115.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.115cdn.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.115cdn.org': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.shanghaidisneyresort.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'international-gfe.download.nvidia.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.tbcache.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.volccdn.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.volces.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.cmpassport.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.id6.me': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.oray.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.sunlogin.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.todesk.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.quickconnect.to': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.synology.me': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.ug.link': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.ugnas.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.plex.direct': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.cn': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.xn--fiqs8s': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.xn--fiqz9s': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'rule-set:NTP授时服务': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'rule-set:国内游戏平台': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'rule-set:苹果国内CDN': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'rule-set:微软中国服务': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    'rule-set:中国大陆域名': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
 
-    # 海外 IP 检测与测速（仅保留易被规则误判或测速 CDN 域名；其余海外域默认走上方 nameserver）
-    '+.ippure.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.ping0.cc': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.ipcheck.ing': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.ip.sb': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.skk.moe': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.speedtest.net': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.ooklaserver.net': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'speed.cloudflare.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    '+.fast.com': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-    'rule-set:网速测试服务': ['https://8.8.8.8/dns-query', 'https://1.1.1.1/dns-query']
-
-    # 非 .cn 国内补充（含 fake-ip-filter 直连对齐）
-    '+.srv.nintendo.net': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.115.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.115cdn.net': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.115cdn.org': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.shanghaidisneyresort.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'international-gfe.download.nvidia.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.tbcache.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.volccdn.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.volces.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.cmpassport.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.id6.me': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.oray.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.sunlogin.net': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.todesk.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.quickconnect.to': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.synology.me': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.ug.link': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.ugnas.com': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    '+.plex.direct': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-
-    # 直连规则集
-    'rule-set:局域网与私有域': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:NTP授时服务': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:中国大陆域名': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:国内游戏平台': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:游戏下载CDN': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:苹果国内CDN': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:苹果服务域名': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:微软服务域名': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
-    'rule-set:BT下载Tracker': ['https://223.5.5.5/dns-query', 'https://doh.pub/dns-query']
+    # 4. 海外 IP 检测与测速规则集（置于中国大陆域名之后，避免误伤 ip138 / cip.cc 等国内站；已剔除含大量境外域名的苹果服务/微软服务/游戏CDN/BTTracker）
+    'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
+    'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🛡️ 自动容灾', 'https://1.1.1.1/dns-query#🛡️ 自动容灾']
 
 rule-providers:
   IP归属地检测:
@@ -723,11 +766,15 @@ proxy-groups:
 rules:
 # 1. DNS 分流
 - IP-CIDR,8.8.8.8/32,🛡️ 自动容灾,no-resolve
+- IP-CIDR,8.8.4.4/32,🛡️ 自动容灾,no-resolve
 - IP-CIDR6,2001:4860:4860::8888/128,🛡️ 自动容灾,no-resolve
-- DOMAIN,dns.google,🛡️ 自动容灾
+- IP-CIDR6,2001:4860:4860::8844/128,🛡️ 自动容灾,no-resolve
+- DOMAIN-SUFFIX,dns.google,🛡️ 自动容灾
 - IP-CIDR,1.1.1.1/32,🛡️ 自动容灾,no-resolve
+- IP-CIDR,1.0.0.1/32,🛡️ 自动容灾,no-resolve
 - IP-CIDR6,2606:4700:4700::1111/128,🛡️ 自动容灾,no-resolve
-- DOMAIN,cloudflare-dns.com,🛡️ 自动容灾
+- IP-CIDR6,2606:4700:4700::1001/128,🛡️ 自动容灾,no-resolve
+- DOMAIN-SUFFIX,cloudflare-dns.com,🛡️ 自动容灾
 - DOMAIN,one.one.one.one,🛡️ 自动容灾
 - IP-CIDR,223.5.5.5/32,🎯 全球直连,no-resolve
 - IP-CIDR,223.6.6.6/32,🎯 全球直连,no-resolve
@@ -765,7 +812,7 @@ rules:
 - DOMAIN-SUFFIX,chatgpt.livekit.cloud,🤖 AI服务
 - DOMAIN-SUFFIX,chatgpt.turn.livekit.cloud,🤖 AI服务
 - AND,((DOMAIN-SUFFIX,production.livekit.cloud),(DOMAIN-KEYWORD,chatgpt.)),🤖 AI服务
-- AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,AI语音IP段)),🤖 AI服务
+- AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,AI语音IP段,no-resolve)),🤖 AI服务
 
 # 3. 广告与 PCDN 拦截（已移除 Mihomo 不支持的 no-track 参数）
 - AND,((DOMAIN-SUFFIX,apple-dns.net),(DOMAIN-KEYWORD,mask)),REJECT
