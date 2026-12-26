@@ -16,20 +16,21 @@
 
 ## 一、项目定位与核心特性
 
-`Windows-Clash-Verge` 是基于上游 Stash 配置母本 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 完整复刻并适配 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 的开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**）：
+`Windows-Clash-Verge` 是基于上游 Stash 配置母本 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 完整复刻并深度适配 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 的开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**）：
 
-- **🚀 8 阶段规则引擎漏斗（高命中 `O(L)` 前置）**
+- **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流**
   - 核心远程规则采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名长度相关，与规则体量无关。
-  - 通过 `中国大陆域名`（`cn.mrs`）在中段提前截断大多数国内常见流量，绕开后方 `国际游戏平台`、30 条低频 IP 检测规则，以及仅剩的 2 个非 IP `classical` 顺序扫描规则集（`微软国内CDN`、`Sukka直连规则`）。
-  - 保留受关键字门控的正则规则（`AND,((DOMAIN-KEYWORD,turn),(DOMAIN-REGEX,...))`），避免常规流量触发全局正则回溯。
-- **🔒 DNS、Sniffer 与 WebRTC 全链路防泄露**
-  - 启用 `Fake-IP` + `respect-rules: true`（由原 Stash `follow-rule: true` 转换），配合静态 `hosts` 引导解析阿里 / DNSPod DoH 与 `services.googleapis.cn` 域名重写。
-  - 启用 `sniffer`（HTTP / TLS / QUIC 域名嗅探）复刻 Stash 默认域名探测能力，确保 Windows TUN 模式下域名规则与非 CN QUIC（`UDP/443`）阻断精准生效，同时跳过向日葵、ToDesk、米家、Apple 推送与微信/QQ 域名。
-  - WebRTC 采用 5 项关键词预拦截 + `turn` 门控正则 + 单一扁平 12 端口 `REJECT-DROP` 阻断树，防止真实公网 IP 泄露。
+  - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true` 与长连接保活（`keep-alive-idle: 600`、`keep-alive-interval: 60`），兼顾桌面多任务并发与长连接稳定性。
+  - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
+- **🔒 DNS、Sniffer 与持久化防泄露**
+  - 启用 `Fake-IP` + `respect-rules: true` + `direct-nameserver`（`direct-nameserver-follow-policy: true`）+ `cache-algorithm: arc`，确保海外 DoH 走代理、国内及进程直连流量严格走国内 DoH；内置 `hosts` 引导解析阿里 / DNSPod DoH 与 `services.googleapis.cn` 域名重写。
+  - `fake-ip-filter` 在保留手机端局域网/网银/NAS 清单基础上，补充 Windows 桌面端所需的反向解析（`.in-addr.arpa` / `.ip6.arpa`）、系统校时（`time.windows.com`）、企微本地登录、Steam 下载 CDN 与 WSL2 / Docker 本地域。
+  - 启用 `sniffer`（全局 `override-destination: false`、明文 `HTTP` 开启目标重写、流媒体 `force-domain`），确保 Windows TUN 模式下域名规则与非 CN QUIC（`UDP/443`）阻断精准生效。
+  - 开启 `profile.store-selected` 与 `profile.store-fake-ip`，重启客户端不丢失手选节点与 Fake-IP 映射。
 - **🔋 32 项远程规则错峰更新（1 ~ 14 天）**
   - 全部 32 个 `rule-providers` 的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布，避免集中拉取引发更新超时或限流。
-- **🎯 纯净占位与自动地区选路**
-  - 模板保持 `proxies: []` 纯净结构，预留本地直填与 `proxy-providers` 两种接入方式；地区组均开启 `include-all-proxies: true` 与 `include-all-providers: true`，并内置无效信息节点正则过滤。
+- **🎯 纯净占位与现代协议支持**
+  - 模板保持 `proxies: []` 纯净结构，预留本地直填与 `proxy-providers` 两种接入方式；兼容 Mihomo 现代协议（AnyTLS、VLESS Reality、Hysteria2、TUIC 等）、`client-fingerprint` 与 `dialer-proxy` 链式代理落地。
 
 ---
 
@@ -41,7 +42,10 @@ flowchart TD
     Stage1 -->|局域网 / 国内 DoH / NTP| Direct1["🎯 全球直连"]
     Stage1 -->|未命中| Stage3["3. iCloud 降级 / PCDN / 去广告 (.mrs)"]
     Stage3 -->|广告 & 追踪| Reject1["🚫 广告拦截 / REJECT"]
-    Stage3 -->|正常流量| Stage4["4. WebRTC 防泄露 (关键词 + 门控正则 + 12 端口 OR)"]
+    Stage3 -->|正常流量| Stage35["3.5 桌面进程直连 & 会议 / 聊天 UDP 例外"]
+    Stage35 -->|下载器 / 会议 / 国内聊天 UDP| DirectP["🎯 全球直连"]
+    Stage35 -->|Discord / Telegram UDP| ChatP["💬 即时通讯"]
+    Stage35 -->|其他流量| Stage4["4. WebRTC 防泄露 (关键词 + 门控正则 + 12 端口 OR)"]
     Stage4 -->|STUN / WebRTC| Drop1["REJECT-DROP"]
     Stage4 -->|正常流量| Stage5["5. 系统探活 / 国内 Direct CDN / 非 .cn NAS & QUIC 阻断"]
     Stage5 -->|海外 UDP:443| RejectQ["QUIC REJECT (豁免国内域名/IP)"]
@@ -61,8 +65,9 @@ flowchart TD
 
 ```text
 Windows-Clash-Verge/
-├── Windows-Clash-Verge.yaml  # Clash Verge Rev (Mihomo) 适配配置母本
+├── Windows-Clash-Verge.yaml  # Clash Verge Rev (Mihomo) 桌面端优化配置母本
 ├── README.md                 # 项目说明文档、使用指南、策略组与规则集清单
+├── CHANGELOG.md              # 桌面端适配与优化变更记录
 ├── LICENSE                   # MIT 开源许可证
 └── .gitignore                # 本地私有节点与运行缓存目录忽略规则
 ```
@@ -87,7 +92,7 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
    - 也可选择 **Remote** 填入上方 Raw 直链导入（需确保当前可访问 GitHub）。
 2. 右键导入的配置 → **编辑文件**，找到 `proxies: []` 所在位置，按以下任一方式添加节点：
    - **方式一（直接写入本地节点，推荐）**：
-     将 `proxies: []` 末尾的 `[]` 删除（改为 `proxies:`），在下方按 YAML 列表格式粘贴你的节点：
+     将 `proxies: []` 末尾的 `[]` 删除（改为 `proxies:`），在下方按 YAML 列表格式粘贴你的节点（支持 SS / VMess / VLESS Reality / Trojan / Hysteria2 / TUIC / AnyTLS，也可在节点上配置 `client-fingerprint` 与 `dialer-proxy`）：
      ```yaml
      proxies:
        - name: "🇭🇰 香港节点 01"
@@ -99,8 +104,8 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
      ```
      > 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区自动测速组；其余地区/自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。
    - **方式二（引入外部本地节点文件或订阅）**：
-     取消文件中 `# proxy-providers:` 段落的注释，填写本地节点文件路径（`type: file`）或机场订阅链接（`type: http`），已按 Mihomo 格式改写好 `health-check` 与 `header`。
-3. 保存后选中启用即可。首次启用需有可用代理节点（或在有外网环境下）以下载 `./ruleset/` 规则集缓存。
+     取消文件中 `# proxy-providers:` 段落的注释，填写本地节点文件路径（`type: file`）或机场订阅链接（`type: http`），已按 Mihomo 格式改写好 `health-check`、`header`、`filter` 与 `override` 示例。
+3. 保存后选中启用即可。若需要在终端 CLI、WSL2、游戏、Docker 等不走系统代理的程序中使用，请在 Clash Verge Rev 中开启 **TUN 模式**（建议网络栈选择 `mixed` / `system` / `mips`，联机游戏或 P2P 较多时可在 TUN 设置中开启 `endpoint-independent-nat`）。
 
 ---
 
@@ -110,7 +115,7 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
 | :--- | :--- | :--- | :--- |
 | `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `lazy: true` | 聚合 5 大常用地区组，负责常规海外流量、IP 检测、通用代理与 DNS 代理通道 |
 | `🤖 AI服务` | `select` | 手选（含台 / 日 / 新 / 美） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等（默认避开香港节点防封控） |
-| `💬 即时通讯` | `select` | 手选（5 地区 + 自动容灾） | Telegram（含 IP 段）、Discord、WhatsApp 等海外通讯工具 |
+| `💬 即时通讯` | `select` | 手选（5 地区 + 自动容灾） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（自动容灾 + 5 地区） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
 | `▶️ YouTube` | `select` | 手选（自动容灾 + 5 地区） | YouTube 主站、音频、CDN 与相关媒体播放 |
 | `📸 社交媒体` | `select` | 手选（5 地区 + 自动容灾） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
@@ -129,7 +134,7 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
 | `🌍 其它节点` | `select` | 全量节点减去 5 大地区与信息节点 | 汇总英国、德国、韩国、马来西亚等其余地区备用节点 |
 | `📡 全部节点` | `select` | 全量节点减去信息节点 | 用于快速查看与排查所有可用节点状态 |
 | `🚫 广告拦截` | `select` | `REJECT` / `DIRECT` | 拦截 `秋风去广告` 与 `全局广告规则`，支持一键临时切直连 |
-| `🎯 全球直连` | `select` | `DIRECT` | 所有国内、局域网、CDN、微软及 BT 流量最终出口 |
+| `🎯 全球直连` | `select` | `DIRECT` | 所有国内、局域网、CDN、微软、下载器及 BT 流量最终出口 |
 
 ---
 
@@ -172,13 +177,13 @@ https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-C
 
 ---
 
-## 七、Stash → Clash Verge (Mihomo) 适配说明
+## 七、Stash → Clash Verge (Mihomo) 适配与桌面优化说明
 
-1. **移除 Stash 专属规则后缀 `,no-track`**：共 17 条拦截与阻断规则移除 `,no-track`，保留 `REJECT` 与 `REJECT-DROP`（Mihomo 原生支持 `REJECT-DROP`）。
-2. **移除 Stash 专属规则类型 `PROTOCOL,STUN`**：Mihomo 不支持 `PROTOCOL` 规则类型，其功能由紧随其后的 STUN/TURN 域名关键词与 `3478` / `19302` / `5349` 等端口 `REJECT-DROP` 规则继续覆盖。
-3. **DNS 与 Hosts 字段迁移**：`dns.follow-rule: true` 替换为 Mihomo 的 `respect-rules: true`；`proxy-hosts` 迁入 `hosts` 并显式启用 `use-hosts: true` 与 `use-system-hosts: true`。
-4. **补充 `sniffer` 流量嗅探**：在 Windows 端 Clash Verge TUN 模式下开启 HTTP / TLS / QUIC 嗅探，保持与 Stash 一致的域名规则命中效果。
-5. **`proxy-providers` 模板改写**：注释中的 Stash `benchmark-url` / `headers` 已改为 Mihomo 标准 `health-check` / `header` 格式。
+1. **移除 Stash 专属参数与规则类型**：移除 17 条规则末尾的 `,no-track` 与 `PROTOCOL,STUN` 规则，保留 `REJECT` 与 `REJECT-DROP`（Mihomo 原生支持）。
+2. **DNS 架构全面适配与补全**：`follow-rule: true` 改为 `respect-rules: true`，补充 `direct-nameserver` + `direct-nameserver-follow-policy: true`、`cache-algorithm: arc`、`use-hosts: true`、`use-system-hosts: true`，并将 `proxy-hosts` 迁入 `hosts`。
+3. **桌面端稳定性与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 600`、`keep-alive-interval: 60`、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
+4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
+5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 
 ---
 
