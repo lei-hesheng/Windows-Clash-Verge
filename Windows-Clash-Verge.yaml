@@ -9,12 +9,21 @@ ipv6: false
 tcp-concurrent: true
 unified-delay: true
 find-process-mode: strict
-keep-alive-idle: 600
-keep-alive-interval: 60
+keep-alive-idle: 120
+keep-alive-interval: 30
+disable-keep-alive: false
 
 profile:
   store-selected: true
   store-fake-ip: true
+
+geo-auto-update: true
+geo-update-interval: 168
+geox-url:
+  geo-ip: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat
+  mmdb: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb
+  asn: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb
+  geo-site: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
 
 hosts:
   dns.alidns.com:
@@ -99,6 +108,7 @@ dns:
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query#DIRECT
     - https://1.12.12.12/dns-query#DIRECT
+    - https://dns.alidns.com/dns-query#DIRECT
     - https://doh.pub/dns-query#DIRECT
 
   # 3. DIRECT 出站重解析 DNS：直连域名走中国大陆加密 DoH 获取最优本地 CDN
@@ -525,8 +535,9 @@ proxies: []
 #     health-check:
 #       enable: true
 #       url: http://www.gstatic.com/generate_204
+#       expected-status: 204
 #       interval: 600
-#       timeout: 5000
+#       timeout: 3000
 #       lazy: true
 #   airport:
 #     type: http
@@ -544,8 +555,9 @@ proxies: []
 #     health-check:
 #       enable: true
 #       url: http://www.gstatic.com/generate_204
+#       expected-status: 204
 #       interval: 600
-#       timeout: 5000
+#       timeout: 3000
 #       lazy: true
 
 proxy-groups:
@@ -554,48 +566,37 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/b739607cfc3c232f4939ce82f8a09794884ad46e/icons/proxy-hd.png
   proxies:
   - 🛡️ 自动容灾
-  - 📡 全部节点
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
+  - 📡 全部节点
   - 🎯 全球直连
 - name: 🛡️ 自动容灾
   type: url-test
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/failover-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
   tolerance: 50
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
-  filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)|🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)|🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)|🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)|🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
-  exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
-- name: 🛡️ 非港容灾
-  type: url-test
-  hidden: true
-  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/failover-hd.png
-  url: http://www.gstatic.com/generate_204
-  interval: 600
-  tolerance: 50
-  lazy: true
-  include-all-proxies: true
-  include-all-providers: true
-  filter: '(?i)🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)|🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)|🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)|🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
+  filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)|🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)|🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)|🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)|🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
 - name: 🤖 AI服务
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/ai-hd.png
   proxies:
-  - 🛡️ 非港容灾
   - 🇹🇼 台湾节点
-  - 🇯🇵 日本节点
   - 🇸🇬 新加坡节点
+  - 🇯🇵 日本节点
   - 🇺🇸 美国节点
   - 🌍 其它节点
-  - 🚀 节点选择
   - 📡 全部节点
 - name: 💬 即时通讯
   type: select
@@ -604,10 +605,10 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🔍 谷歌服务
@@ -617,10 +618,10 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: ▶️ YouTube
@@ -630,10 +631,10 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 📸 社交媒体
@@ -643,23 +644,21 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🎵 TikTok
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/tiktok-hd.png
   proxies:
-  - 🛡️ 非港容灾
-  - 🇯🇵 日本节点
   - 🇹🇼 台湾节点
   - 🇸🇬 新加坡节点
+  - 🇯🇵 日本节点
   - 🇺🇸 美国节点
   - 🌍 其它节点
-  - 🚀 节点选择
   - 📡 全部节点
 - name: 🐱 GitHub
   type: select
@@ -668,10 +667,10 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🐟 漏网之鱼
@@ -682,10 +681,10 @@ proxy-groups:
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🇭🇰 香港节点
@@ -702,8 +701,11 @@ proxy-groups:
   hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/hk-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
-  tolerance: 10
+  tolerance: 20
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
@@ -723,8 +725,11 @@ proxy-groups:
   hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/sg-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
-  tolerance: 10
+  tolerance: 20
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
@@ -744,8 +749,11 @@ proxy-groups:
   hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/jp-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
-  tolerance: 10
+  tolerance: 20
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
@@ -765,8 +773,11 @@ proxy-groups:
   hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/tw-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
-  tolerance: 10
+  tolerance: 20
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
@@ -786,8 +797,11 @@ proxy-groups:
   hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/us-hd.png
   url: http://www.gstatic.com/generate_204
+  expected-status: 204
   interval: 600
-  tolerance: 10
+  tolerance: 20
+  timeout: 3000
+  max-failed-times: 2
   lazy: true
   include-all-proxies: true
   include-all-providers: true
@@ -800,10 +814,10 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🍎 苹果服务
@@ -815,9 +829,9 @@ proxy-groups:
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
-  - 🇯🇵 日本节点
   - 🇸🇬 新加坡节点
   - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🎮 游戏平台
@@ -829,9 +843,9 @@ proxy-groups:
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
-  - 🇯🇵 日本节点
   - 🇸🇬 新加坡节点
   - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🏎️ 测速工具
@@ -842,10 +856,10 @@ proxy-groups:
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: 🌍 其它节点
@@ -878,15 +892,15 @@ proxy-groups:
   include-all-providers: true
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
   proxies:
-  - 🚀 节点选择
   - 🛡️ 自动容灾
-  - 📡 全部节点
+  - 🚀 节点选择
   - 🇭🇰 香港节点
-  - 🇸🇬 新加坡节点
-  - 🇯🇵 日本节点
-  - 🇹🇼 台湾节点
   - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
   - 🌍 其它节点
+  - 📡 全部节点
   - 🎯 全球直连
   - DIRECT
   - REJECT

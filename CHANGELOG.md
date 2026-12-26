@@ -2,6 +2,18 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-26] 面向 24 小时不间断运行重构自动容灾与非港台湾默认策略
+
+### Changed / Optimized
+- **`🛡️ 自动容灾` 严格聚焦五大核心区（香港 / 美国 / 新加坡 / 台湾 / 日本）**：采用扁平化直采测速（规避 Mihomo `url-test` 嵌套代理组在冷启动时的 `COMPATIBLE` 竞态回退），排除 `>=1.5x` 高倍率与实验/公告节点，不因 AI 策略而自动排除香港；常规海外业务与 `GLOBAL` 默认首位均选 `🛡️ 自动容灾`。
+- **移除额外隐藏组 `🛡️ 非港容灾` / `🛡️ 台湾优先容灾`，`🤖 AI服务` 与 `🎵 TikTok` 直接默认选择 `🇹🇼 台湾节点`**：并从其候选列表剔除 `🇭🇰 香港节点`、`🛡️ 自动容灾` 与 `🚀 节点选择`，从源头防止香港节点进入 AI / TikTok，同时由 `🇹🇼 台湾节点` 首项 `🇹🇼 台湾自动` 保障 1x 台湾线路自动优选与故障转移。
+- **24 小时不间断运行加固**：
+  - 为 `🛡️ 自动容灾`、5 个地区隐藏自动组及模板 `health-check` 启用 `expected-status: 204`（防止假 200/302/502 劫持误判存活）、`timeout: 3000`、`max-failed-times: 2`（连续 2 次失败即强制重测切换），地区自动组 `tolerance` 调整为 `20ms` 减少不必要抖动。
+  - 将 TCP Keep-Alive 调优为 `keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`，降低运营商/路由器 NAT 超时导致的 24 小时挂机长连接无声断线。
+  - 开启 `geo-auto-update: true`（`geo-update-interval: 168` 每周自动更新 GeoIP / GeoSite / ASN），并在 `proxy-server-nameserver` 补充 `https://dns.alidns.com/dns-query#DIRECT` 形成阿里 + DNSPod 双厂商 IP/域名冗余。
+
+---
+
 ## [2026-12-26] 自动容灾仅保留五大核心区，AI / TikTok 自动排除香港
 
 ### Changed
