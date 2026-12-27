@@ -8,7 +8,7 @@
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 [![Rule Providers](https://img.shields.io/badge/Rule%20Providers-33-orange?style=flat-square)](#六33-项远程规则集与错峰周期)
-[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-24-purple?style=flat-square)](#五策略组架构说明24-个可见组--5-个隐藏自动测速子组--global)
+[![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-24-purple?style=flat-square)](#五策略组架构说明24-个可见组--7-个隐藏容灾测速子组--global)
 
 </div>
 
@@ -20,12 +20,12 @@
 
 - **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 无损 `.mrs` 热路径优化**
   - 核心远程规则（`30 / 33` 项）采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名/CIDR 长度相关，与规则体量无关；Stage 2 采用「13 条内联离线保底 CIDR + `局域网IP段`（`geoip/private.mrs`）」配合 Stage 8 `中国大陆IP段`（`geoip/cn.mrs`），彻底移除 `GEOIP,LAN` 与重复 `GEOIP,CN`，免去运行时加载 `Country.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
-  - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
+  - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
 - **🔒 DNS 防泄露与 TUN 严格路由架构**
   - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
   - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
-  - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`dns-hijack: [any:53, tcp://any:53]`）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
+  - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`mtu: 1500`、`disable-icmp-forwarding: false`、`dns-hijack: [any:53, tcp://any:53]` 及可选 `route-exclude-address` 注释模板）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
 - **🔋 33 项远程规则错峰更新（1 ~ 14 天）**
   - 全部 33 个 `rule-providers`（30 项二进制 `.mrs` + 3 项无损保留的 Sukka 文本规则集）的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布，避免集中拉取引发更新超时或限流。
 - **🎯 纯净占位与现代协议支持**
@@ -64,12 +64,14 @@ flowchart TD
 
 ```text
 Windows-Clash-Verge/
-├── Windows-Clash-Verge.yaml  # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── icons/                    # 24 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
-├── README.md                 # 项目说明文档、使用指南、策略组与规则集清单
-├── CHANGELOG.md              # 桌面端适配与优化变更记录
-├── LICENSE                   # MIT 开源许可证
-└── .gitignore                # 本地私有节点与运行缓存目录忽略规则
+├── Windows-Clash-Verge.yaml       # Clash Verge Rev (Mihomo) 桌面端优化配置母本
+├── override.js                    # Clash Verge Rev 原订阅保留流量条扩展脚本（与主配置 100% 同步）
+├── .github/workflows/validate.yml # GitHub Actions 自动校验 Mihomo 语法、脚本一致性与 33 项规则链接存活
+├── icons/                         # 24 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
+├── README.md                      # 项目说明文档、使用指南、策略组与规则集清单
+├── CHANGELOG.md                   # 桌面端适配与优化变更记录
+├── LICENSE                        # MIT 开源许可证
+└── .gitignore                     # 本地私有节点与运行缓存目录忽略规则
 ```
 
 ---
@@ -153,7 +155,15 @@ proxies:
 
 > 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区组与全量组；其余地区或自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。日常手动切换只需在顶层 **`🚀 节点选择`** 中选择即可全局跟随。
 
-### 方式三：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
+### 方式三：直接保留原机场订阅 + 挂载扩展脚本 `override.js`（无需改动订阅链接）
+
+如果你不希望新建主配置 + Merge 覆写，只想**直接订阅机场原本链接**（在 Clash Verge Rev 订阅主卡片原生展示流量进度条与到期时间），可使用仓库内置的 [`override.js`](./override.js)：
+
+1. 在 **Clash Verge Rev** 中正常导入你的机场原始订阅。
+2. 下载或复制仓库 [`override.js`](./override.js)（Raw 地址：`https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/override.js`），在客户端 **订阅（Profiles）** → 右键机场订阅 → **编辑扩展脚本（Script）**（或作为全局扩展脚本）保存并启用。
+3. 脚本会原样保留订阅内的节点、`proxy-providers` 流量信息及 `lazy: false` 24 小时探活，并将全套防 DNS 泄露、NTP 时钟、TUN、Sniffer、33 项 `.mrs` 规则与 24 个策略组一键注入生效（由 GitHub Actions 自动校验与主配置 YAML 100% 等价）。
+
+### 方式四：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
 
 若希望把节点单独存放在一个本地 YAML 文件中（例如 `providers/nodes.yaml`），可取消 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 `# proxy-providers:` 段落的注释：
 
@@ -185,26 +195,28 @@ proxies:
 
 ---
 
-## 五、策略组架构说明（24 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
+## 五、策略组架构说明（24 个可见组 + 7 个隐藏容灾测速子组 + GLOBAL）
 
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
-| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，支持 `🌐 非港容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，可一键切至非港容灾 / 5 大地区 / 其它 / 全部节点；海外 DoH DNS 与通用规则跟随本组 |
+| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，可选 `🛡️ 稳态容灾` / `🌐 非港容灾` / `🌐 非港稳态`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，支持一键切至防切 IP 的 `fallback` 稳态容灾、非港组或单区/单节点；海外 DoH DNS 与通用规则跟随本组 |
 | `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
-| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇹🇼 台湾自动` / `🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动`，严格排除香港，自动屏蔽 `>=1.5x` 高倍率、实验与信息节点并配置 `empty-fallback: REJECT`）；供 `🎵 TikTok`、`🤖 AI服务` 等不支持香港的业务组默认首选，也可供流媒体/总控一键切换 |
-| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港容灾`，含台 / 新 / 日 / 美 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组，默认由 `🌐 非港容灾` 在台/新/日/美间 24 小时自动优选 1x 稳定节点 |
-| `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
-| `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
-| `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
-| `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含台 / 新 / 日 / 美 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组，默认由 `🌐 非港容灾` 在台/新/日/美间 24 小时自动优选 1x 稳定节点 |
-| `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
-| `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 直连 / 5 地区 / 其它 / 全部） | 未被前置规则、CN 域名及中国大陆 IP 段匹配的最终兜底流量 |
-| `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true`、`expected-status: 204`、`max-failed-times: 2`、`tolerance: 20ms`，排除 `>=1.5x`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
-| `🇸🇬 新加坡节点` | `select` | 首项 `🇸🇬 新加坡自动`（`hidden: true`、24 小时严格探活，排除 `>=1.5x`）+ 全部新加坡节点 | 默认自动选 1x 新加坡最低延迟节点，支持手动固定单个节点 |
-| `🇯🇵 日本节点` | `select` | 首项 `🇯🇵 日本自动`（`hidden: true`、24 小时严格探活，排除 `>=1.5x`）+ 全部日本节点 | 默认自动选 1x 日本最低延迟节点，支持手动固定单个节点 |
-| `🇹🇼 台湾节点` | `select` | 首项 `🇹🇼 台湾自动`（`hidden: true`、24 小时严格探活，排除 `>=1.5x`）+ 全部台湾节点 | 默认自动选 1x 台湾最低延迟节点并供 `🤖 AI服务` / `🎵 TikTok` 默认选用，支持手动固定单个节点 |
-| `🇺🇸 美国节点` | `select` | 首项 `🇺🇸 美国自动`（`hidden: true`、24 小时严格探活，排除 `>=1.5x`）+ 全部美国节点 | 默认自动选 1x 美国最低延迟节点，支持手动固定单个节点 |
+| `🛡️ 稳态容灾` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **固定优先级故障转移组**（`🇭🇰 香港自动` → `🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇹🇼 台湾自动` → `🇺🇸 美国自动`）：只要主区在线绝不因延迟抖动跳转 IP，仅在故障不可用时顺延切换；可在 `🚀 节点选择` 与常规业务组按需选用 |
+| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 100ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇹🇼 台湾自动` / `🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动`，严格排除香港，容差提高至 `100ms` 抑制跨区抖动）；供 `🎵 TikTok`、`🤖 AI服务` 等不支持香港的业务组默认首选 |
+| `🌐 非港稳态` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港固定优先级锁区故障转移组**（`🇹🇼 台湾自动` → `🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动`，严格排除香港）：主用地区存活时不跳转 IP，最适合 Claude / ChatGPT / PayPal / Wise 等对频繁跨区 IP 敏感的场景 |
+| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 台 / 新 / 日 / 美 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组 |
+| `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
+| `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
+| `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
+| `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
+| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 台 / 新 / 日 / 美 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组 |
+| `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
+| `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 直连 / 5 地区 / 其它 / 全部） | 未被前置规则、CN 域名及中国大陆 IP 段匹配的最终兜底流量 |
+| `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true`、`expected-status: 204`、`max-failed-times: 2`、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
+| `🇸🇬 新加坡节点` | `select` | 首项 `🇸🇬 新加坡自动`（`hidden: true`、24 小时严格探活、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部新加坡节点 | 默认自动选 1x 新加坡最低延迟节点，支持手动固定单个节点 |
+| `🇯🇵 日本节点` | `select` | 首项 `🇯🇵 日本自动`（`hidden: true`、24 小时严格探活、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部日本节点 | 默认自动选 1x 日本最低延迟节点，支持手动固定单个节点 |
+| `🇹🇼 台湾节点` | `select` | 首项 `🇹🇼 台湾自动`（`hidden: true`、24 小时严格探活、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部台湾节点 | 默认自动选 1x 台湾最低延迟节点并供 `🤖 AI服务` / `🎵 TikTok` 默认选用，支持手动固定单个节点 |
+| `🇺🇸 美国节点` | `select` | 首项 `🇺🇸 美国自动`（`hidden: true`、24 小时严格探活、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部美国节点 | 默认自动选 1x 美国最低延迟节点，支持手动固定单个节点 |
 | `📺 国外媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | 整合 Netflix、Disney+、HBO/Max、Prime Video、Spotify、Hulu、巴哈姆特、Apple TV+ 等 |
 | `🍎 苹果服务` | `select` | 手选（默认直连，支持切至自动容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Apple 国际与商店非 CDN 核心域名（`苹果国内CDN` 已先行直连） |
 | `🎮 游戏平台` | `select` | 手选（默认直连，支持切至自动容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Steam / Epic / Xbox / PlayStation 等海外游戏商店与联机（已先行跳过 CN 游戏域名） |
@@ -266,6 +278,7 @@ proxies:
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
 7. **无损 `.mrs` 规则与桌面热路径优化（零功能/零远程更新损失）**：在保留全量 33 项远程更新与 3 项无法无损替代的 Sukka 文本规则（`AI语音IP段` 含 `IP-ASN,399358` 与 853 条语音 CIDR、`微软国内CDN` 含 4 条 Office CDN、`Sukka直连规则` 含 `DOMAIN-KEYWORD`/`PROCESS-NAME`）的基础上，将 `苹果国内CDN` 无损升级为 MetaCubeX `apple-cn.mrs`（`30/33` 规则集采用二进制 `.mrs`），新增 `局域网IP段`（`geoip/private.mrs`）搭配 Stage 2 内联 13 条核心 CIDR 移除 `GEOIP,LAN` 及 Stage 5/8 重复 `GEOIP,CN`（免加载 `Country.mmdb`），并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
+8. **对标社区顶尖配置补全高阶特性与工程自动化**：启用 `global-ua: clash.meta`、`etag-support: true`（304 省流更新）并预置核心内置 `ntp:` 完整模板（经在 Windows TUN 严格路由下实测内核 `bind_windows.go` 双栈 `udp6` 绑口会超时告警，默认置为 `enable: false`，由系统时间服务配合 Stage 2 `UDP:123` 放行校时，纯系统代理无 TUN 场景可一键开启）；显式补充 `tun.mtu: 1500`、`disable-icmp-forwarding: false` 与安全注释版 `route-exclude-address`；调大防抖容差并新增 `🛡️ 稳态容灾` / `🌐 非港稳态`（`fallback` 隐藏组）抑制 AI 与支付场景跨区切 IP 触发风控，同步加上 `exclude-type: 'Direct|Reject'` 与 Stage 6 PayPal / Stripe / Wise / arXiv 直达分流；配套提供 [`override.js`](./override.js) 扩展脚本及 `.github/workflows/validate.yml` 自动语法与上游存活巡检。
 
 ---
 

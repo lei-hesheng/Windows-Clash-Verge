@@ -2,8 +2,8 @@
 # Adapted for Windows Clash Verge Rev (Mihomo / Clash.Meta)
 # Source: https://raw.githubusercontent.com/lei-hesheng/zhouxingxing/main/zhouxingxing.yaml
 
-# 【模块 01】全局运行基础参数与 24 小时保活设置
-# 说明：启用并发建连、统一延迟测算与严格进程匹配，并防止长时间空闲触发 NAT 断连。
+# 【模块 01】全局运行基础参数、协商缓存与 24 小时保活设置
+# 说明：启用并发建连、统一延迟测算、HTTP ETag 增量更新、客户端 UA 与严格进程匹配，防止长连接被 NAT 切断。
 
 mode: rule
 log-level: warning
@@ -12,6 +12,8 @@ ipv6: false
 tcp-concurrent: true
 unified-delay: true
 find-process-mode: strict
+global-ua: clash.meta
+etag-support: true
 keep-alive-idle: 120
 keep-alive-interval: 30
 disable-keep-alive: false
@@ -34,7 +36,20 @@ geox-url:
   asn: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb
   geo-site: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
 
-# 【模块 04】静态 Hosts 固定与域名重写
+# 【模块 04】核心内置 NTP 时钟同步（已预留完整模板，Windows TUN 下默认关闭）
+# 说明：
+#   - Windows 系统本身已运行系统校时服务并由下方 Stage 2 规则放行 UDP:123 直连；
+#   - 实测 Mihomo Meta v1.19.35 在 Windows 开启 TUN 严格路由时，内核内置 NTP 走双栈 UDP 绑口会受 TUN 路由回环影响产生 `Sync time failed: i/o timeout` 告警，因此默认设为 `enable: false`；仅在纯系统代理无 TUN 场景或特殊系统时间异常时改为 `true`。
+
+ntp:
+  enable: false
+  write-to-system: false
+  server: ntp.aliyun.com
+  port: 123
+  interval: 30
+  dialer-proxy: DIRECT
+
+# 【模块 05】静态 Hosts 固定与域名重写
 # 说明：上半部分固定四大 DoH 服务器真实 IP 防止自举泄露；底部迁移自原 Stash proxy-hosts 重写。
 
 hosts:
@@ -54,9 +69,13 @@ hosts:
   # 迁移自原 Stash proxy-hosts，由 Mihomo hosts + use-hosts 接管域名重写
   services.googleapis.cn: services.googleapis.com
 
-# 【模块 05】TUN 虚拟网卡设置（防 DNS 泄露与严格路由）
+# 【模块 06】TUN 虚拟网卡设置（防 DNS 泄露、MTU 与严格路由）
 # 提醒：若 Clash Verge Rev 客户端 UI 开启了对应设置，UI 优先级更高；
 #       请务必在 UI「设置 -> TUN 模式」开启「严格路由」并在「Clash 设置」关闭「IPv6」。
+# 可选高阶参数 `route-exclude-address`：默认留空以免将路由器网关段整段排除导致 Windows 多宿主旁路 DNS 泄露；
+# 如需让独立异地组网（例如 Tailscale 100.64.0.0/10）直接绕过 TUN，可按需取消下方注释：
+# route-exclude-address:
+#   - 100.64.0.0/10
 
 tun:
   enable: true
@@ -64,11 +83,13 @@ tun:
   auto-route: true
   strict-route: true
   auto-detect-interface: true
+  mtu: 1500
+  disable-icmp-forwarding: false
   dns-hijack:
     - any:53
     - tcp://any:53
 
-# 【模块 06】流量域名嗅探（Sniffer）
+# 【模块 07】流量域名嗅探（Sniffer）
 # 说明：
 #   - 复刻 Stash 默认嗅探能力，全局关闭目标覆盖（override-destination: false），仅放行 HTTP 80 端口重写；
 #   - force-domain 强制纠正国际流媒体域名；skip-domain 跳过米家/微信/QQ/远程桌面，保障稳定性。
@@ -104,7 +125,7 @@ sniffer:
     - '+.qpic.cn'
     - '+.qq.com'
 
-# 【模块 07】DNS 防泄露与分流解析引擎
+# 【模块 08】DNS 防泄露与分流解析引擎
 # 说明：
 #   - 启用 Fake-IP + ARC 缓存，关闭 IPv6，严格按分流规则调度 DNS 出站（respect-rules: true）；
 #   - 官方建议开启 respect-rules 时勿开 prefer-h3，避免 DoH HTTP/3 回退异常或泄露；
@@ -123,7 +144,7 @@ dns:
   use-system-hosts: true
   cache-algorithm: arc
 
-  # [子块 07.1] 引导 DNS（Bootstrap）：纯 IP 加密 DoT/DoH，彻底消除明文 UDP/53 查询
+  # [子块 08.1] 引导 DNS（Bootstrap）：纯 IP 加密 DoT/DoH，彻底消除明文 UDP/53 查询
 
   default-nameserver:
     - tls://223.5.5.5
@@ -131,7 +152,7 @@ dns:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
 
-  # [子块 07.2] 代理节点域名专用 DNS：显式直连大陆加密 DoH，防止启动死锁与明文探测
+  # [子块 08.2] 代理节点域名专用 DNS：显式直连大陆加密 DoH，防止启动死锁与明文探测
   # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
 
   proxy-server-nameserver:
@@ -140,7 +161,7 @@ dns:
     - 'https://dns.alidns.com/dns-query#DIRECT'
     - 'https://doh.pub/dns-query#DIRECT'
 
-  # [子块 07.3] DIRECT 出站重解析 DNS：直连域名走大陆加密 DoH 获取最优本地 CDN
+  # [子块 08.3] DIRECT 出站重解析 DNS：直连域名走大陆加密 DoH 获取最优本地 CDN
 
   direct-nameserver:
     - 'https://223.5.5.5/dns-query#DIRECT'
@@ -149,7 +170,7 @@ dns:
     - 'https://doh.pub/dns-query#DIRECT'
   direct-nameserver-follow-policy: true
 
-  # [子块 07.4] 默认 / 境外通用 DNS：绑定主策略总控（#🚀 节点选择），随策略自动或手动切换
+  # [子块 08.4] 默认 / 境外通用 DNS：绑定主策略总控（#🚀 节点选择），随策略自动或手动切换
 
   nameserver:
     - 'https://8.8.8.8/dns-query#🚀 节点选择'
@@ -157,7 +178,7 @@ dns:
     - 'https://dns.google/dns-query#🚀 节点选择'
     - 'https://cloudflare-dns.com/dns-query#🚀 节点选择'
 
-  # [子块 07.5] Fake-IP 过滤黑名单：内网、系统校时、网游联机、远程软件等直接返回真实 IP
+  # [子块 08.5] Fake-IP 过滤黑名单：内网、系统校时、网游联机、远程软件等直接返回真实 IP
 
   fake-ip-filter:
     - '*.lan'
@@ -217,7 +238,7 @@ dns:
     - '*.mshome.net'
     - 'host.docker.internal'
 
-  # [子块 07.6] 精准 DNS 分流策略（nameserver-policy）
+  # [子块 08.6] 精准 DNS 分流策略（nameserver-policy）
   # 重要提示：列表中的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 是 Mihomo 指定的 DNS 出站路由标签（代码本身），不是注释
 
   nameserver-policy:
@@ -317,14 +338,14 @@ dns:
     'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
 
-# 【模块 08】远程规则集定义（rule-providers，共 33 项：30 项 .mrs + 3 项无损文本）
+# 【模块 09】远程规则集定义（rule-providers，共 33 项：30 项 .mrs + 3 项无损文本）
 # 说明：
 #   - 1~14 天错峰更新（interval: 86400s ~ 1209600s），避免全量并发拉取超时或限流；
 #   - 30 项核心域名/IP 规则使用二进制 .mrs Radix Trie；仅 3 项无法无损替换的 Sukka 列表保留文本。
 
 rule-providers:
 
-  # [子块 08.1] 通用查询类规则（MetaCubeX .mrs）
+  # [子块 09.1] 通用查询类规则（MetaCubeX .mrs）
 
   IP归属地检测:
     type: http
@@ -334,7 +355,7 @@ rule-providers:
     path: ./ruleset/geosite_ip_geo_detect.mrs
     interval: 806400
 
-  # [子块 08.2] MetaCubeX 与 Sukka CDN / 语音直连规则
+  # [子块 09.2] MetaCubeX 与 Sukka CDN / 语音直连规则
   # - 苹果国内CDN 已无损升级为 MetaCubeX 二进制 apple-cn.mrs（100% 覆盖原列表）；
   # - 微软国内CDN、Sukka直连规则、AI语音IP段（含 ASN/853 条语音段）无损保留文本格式。
 
@@ -367,7 +388,7 @@ rule-providers:
     path: ./ruleset/sukkaw_ai_ip.txt
     interval: 172800
 
-  # [子块 08.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
+  # [子块 09.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
 
   局域网与私有域:
     type: http
@@ -397,7 +418,7 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
     path: ./ruleset/geosite_ads.mrs
     interval: 129600
-  # [子块 08.4] AWAvenue 秋风广告规则（.mrs，专注拦截国内 App 开屏与内置广告 SDK）
+  # [子块 09.4] AWAvenue 秋风广告规则（.mrs，专注拦截国内 App 开屏与内置广告 SDK）
 
   秋风去广告:
     type: http
@@ -568,7 +589,7 @@ rule-providers:
     path: ./ruleset/geoip_google.mrs
     interval: 864000
 
-# 【模块 09】代理节点接入区（模板保持纯净占位，个人节点请填在本地或 Merge 覆写）
+# 【模块 10】代理节点接入区（模板保持纯净占位，个人节点请填在本地或 Merge 覆写）
 
 # [方式一说明：直接在本文件填写单节点]
 #   1. 将下方独立的 `proxies: []` 改为 `proxies:`（务必删除方括号 []）；
@@ -635,22 +656,26 @@ proxies: []
 #       timeout: 3000
 #       lazy: false
 
-# 【模块 10】策略组编排（24 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
-# 说明：采用「可见手选总控 + 隐藏区域 1x 自动测速组」结构，既保极简 UI 又兼顾 24 小时容灾。
+# 【模块 11】策略组编排（24 个可见组 + 7 个隐藏容灾测速子组 + GLOBAL）
+# 说明：采用「可见手选总控 + 隐藏区域 1x 自动测速与稳态故障转移组」结构，既保极简 24 枚统一图标界面，又兼顾 24 小时抗抖动防风控。
 
 proxy-groups:
 
-  # [子块 10.1] 顶层总控入口与 24 小时自动容灾调度组
+  # [子块 11.1] 顶层总控入口与 24 小时自动容灾 / 稳态故障转移调度组
   # - 🚀 节点选择：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
   # - 🛡️ 自动容灾：聚合五大核心区最低延迟节点（lazy: false 全天候主动保活容灾）；
-  # - 🌐 非港容灾：台/新/日/美四区最低延迟容灾（严格排除香港，专供 AI / TikTok 等）。
+  # - 🛡️ 稳态容灾（隐藏）：按 港->新->日->台->美 固定优先级故障转移，主区不断绝不跳 IP；
+  # - 🌐 非港容灾：台/新/日/美四区最低延迟容灾（tolerance: 100 抑制跨区抖动，严格排除香港，专供 AI / TikTok）；
+  # - 🌐 非港稳态（隐藏）：按 台->新->日->美 固定优先级故障转移（绝不频繁切 IP，专供 Claude / 银行等强风控场景）。
 
 - name: 🚀 节点选择
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/b739607cfc3c232f4939ce82f8a09794884ad46e/icons/proxy-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -675,13 +700,29 @@ proxy-groups:
     - 🇸🇬 新加坡自动
     - 🇹🇼 台湾自动
     - 🇯🇵 日本自动
+- name: 🛡️ 稳态容灾
+  type: fallback
+  hidden: true
+  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/failover-hd.png
+  url: http://www.gstatic.com/generate_204
+  expected-status: 204
+  interval: 600
+  timeout: 3000
+  max-failed-times: 2
+  lazy: false
+  proxies:
+    - 🇭🇰 香港自动
+    - 🇸🇬 新加坡自动
+    - 🇯🇵 日本自动
+    - 🇹🇼 台湾自动
+    - 🇺🇸 美国自动
 - name: 🌐 非港容灾
   type: url-test
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/2b368591753bdadbdf8524d168b9890177cade36/icons/failover-nonhk-hd.png
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 50
+  tolerance: 100
   timeout: 3000
   max-failed-times: 2
   lazy: false
@@ -690,15 +731,32 @@ proxy-groups:
     - 🇸🇬 新加坡自动
     - 🇯🇵 日本自动
     - 🇺🇸 美国自动
-  # [子块 10.2] 高频海外业务分流组
-  # - 🤖 AI服务 与 🎵 TikTok 默认首选 🌐 非港容灾，列表中严格不含香港节点与含港组；
-  # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动固定任一地区或单节点。
+- name: 🌐 非港稳态
+  type: fallback
+  hidden: true
+  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/2b368591753bdadbdf8524d168b9890177cade36/icons/failover-nonhk-hd.png
+  url: http://www.gstatic.com/generate_204
+  expected-status: 204
+  interval: 600
+  timeout: 3000
+  max-failed-times: 2
+  lazy: false
+  proxies:
+    - 🇹🇼 台湾自动
+    - 🇸🇬 新加坡自动
+    - 🇯🇵 日本自动
+    - 🇺🇸 美国自动
+
+  # [子块 11.2] 高频海外业务分流组
+  # - 🤖 AI服务 与 🎵 TikTok 默认首选 🌐 非港容灾（可选切至 🌐 非港稳态 锁区防风控），严格不含香港；
+  # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动切至 🛡️ 稳态容灾 / 非港容灾 / 任一地区或单节点。
 
 - name: 🤖 AI服务
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/ai-hd.png
   proxies:
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🇹🇼 台湾节点
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
@@ -710,7 +768,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/im-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -724,7 +784,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/google-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -738,7 +800,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/youtube-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -752,7 +816,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/social-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -766,6 +832,7 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/tiktok-hd.png
   proxies:
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🇹🇼 台湾节点
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
@@ -777,7 +844,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/github-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -791,7 +860,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/final-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
@@ -801,9 +872,11 @@ proxy-groups:
   - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
-  # [子块 10.3] 五大核心地区手选组 + 隐藏 1x 低倍率自动测速子组
+
+  # [子块 11.3] 五大核心地区手选组 + 隐藏 1x 低倍率自动测速子组
   # - 每个地区组首项自动接入对应的 hidden `*-自动` url-test 子组，也可手动固定单个节点；
-  # - 所有隐藏 `*-自动` 子组均屏蔽 >=1.5x 高倍率、实验及信息节点，且设 empty-fallback: REJECT 防泄直连。
+  # - 所有隐藏 `*-自动` 子组均屏蔽 >=1.5x 高倍率、实验及信息节点（tolerance: 50 防单区抖动），且设 empty-fallback: REJECT 防泄直连；
+  # - 通过 exclude-type 过滤机场可能混入的 Direct/Reject 占位协议节点。
 
 - name: 🇭🇰 香港节点
   type: select
@@ -812,6 +885,7 @@ proxy-groups:
   - 🇭🇰 香港自动
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
 - name: 🇭🇰 香港自动
@@ -821,13 +895,14 @@ proxy-groups:
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 20
+  tolerance: 50
   timeout: 3000
   max-failed-times: 2
   lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
 - name: 🇸🇬 新加坡节点
@@ -837,6 +912,7 @@ proxy-groups:
   - 🇸🇬 新加坡自动
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
 - name: 🇸🇬 新加坡自动
@@ -846,13 +922,14 @@ proxy-groups:
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 20
+  tolerance: 50
   timeout: 3000
   max-failed-times: 2
   lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
 - name: 🇯🇵 日本节点
@@ -862,6 +939,7 @@ proxy-groups:
   - 🇯🇵 日本自动
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
 - name: 🇯🇵 日本自动
@@ -871,13 +949,14 @@ proxy-groups:
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 20
+  tolerance: 50
   timeout: 3000
   max-failed-times: 2
   lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
 - name: 🇹🇼 台湾节点
@@ -887,6 +966,7 @@ proxy-groups:
   - 🇹🇼 台湾自动
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
 - name: 🇹🇼 台湾自动
@@ -896,13 +976,14 @@ proxy-groups:
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 20
+  tolerance: 50
   timeout: 3000
   max-failed-times: 2
   lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
 - name: 🇺🇸 美国节点
@@ -912,6 +993,7 @@ proxy-groups:
   - 🇺🇸 美国自动
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
 - name: 🇺🇸 美国自动
@@ -921,16 +1003,18 @@ proxy-groups:
   url: http://www.gstatic.com/generate_204
   expected-status: 204
   interval: 600
-  tolerance: 20
+  tolerance: 50
   timeout: 3000
   max-failed-times: 2
   lazy: false
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   filter: '(?i)🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
-  # [子块 10.4] 媒体 / 工具 / 全量节点汇总与基础出口组（含 GLOBAL）
+
+  # [子块 11.4] 媒体 / 工具 / 全量节点汇总与基础出口组（含 GLOBAL）
   # - 🌍 其它节点：排除五大区与信息节点后的其余地区汇总；
   # - 🍎 苹果服务 / 🎮 游戏平台默认直连，其余按需走容灾代理或拦截。
 
@@ -939,7 +1023,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/foreign_media-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -954,7 +1040,9 @@ proxy-groups:
   proxies:
   - 🎯 全球直连
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -969,7 +1057,9 @@ proxy-groups:
   proxies:
   - 🎯 全球直连
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -983,7 +1073,9 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/speedtest-hd.png
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
@@ -998,12 +1090,14 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/global-hd.png
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|🇭🇰|香港|Hong\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)|🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)|🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)|🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)|🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)'
 - name: 📡 全部节点
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/server-hd.png
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用'
 - name: 🚫 广告拦截
   type: select
@@ -1021,10 +1115,13 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/global-hd.png
   include-all-proxies: true
   include-all-providers: true
+  exclude-type: 'Direct|Reject'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
   proxies:
   - 🛡️ 自动容灾
+  - 🛡️ 稳态容灾
   - 🌐 非港容灾
+  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1037,7 +1134,7 @@ proxy-groups:
   - DIRECT
   - REJECT
 
-# 【模块 11】8 阶段分流规则漏斗（rules，严格自上而下顺序匹配）
+# 【模块 12】8 阶段分流规则漏斗（rules，严格自上而下顺序匹配）
 
 rules:
 
@@ -1237,6 +1334,13 @@ rules:
 - DOMAIN,speed.cloudflare.com,🏎️ 测速工具
 - DOMAIN-SUFFIX,fast.com,🏎️ 测速工具
 - RULE-SET,网速测试服务,🏎️ 测速工具
+- DOMAIN-SUFFIX,paypal.com,🚀 节点选择
+- DOMAIN-SUFFIX,paypalobjects.com,🚀 节点选择
+- DOMAIN-SUFFIX,stripe.com,🚀 节点选择
+- DOMAIN-SUFFIX,stripe.network,🚀 节点选择
+- DOMAIN-SUFFIX,wise.com,🚀 节点选择
+- DOMAIN-SUFFIX,transferwise.com,🚀 节点选择
+- DOMAIN-SUFFIX,arxiv.org,🚀 节点选择
 - DOMAIN-SUFFIX,tailscale.com,🚀 节点选择
 - DOMAIN-SUFFIX,ts.net,🚀 节点选择
 - RULE-SET,常见代理域名,🚀 节点选择

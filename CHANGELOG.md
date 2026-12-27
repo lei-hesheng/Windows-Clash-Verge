@@ -2,6 +2,13 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 对标开源顶尖配置补齐全套高阶功能、扩展脚本与自动化巡检
+
+- **内核稳定性与增量缓存增强**：新增 `global-ua: clash.meta`、`etag-support: true`（HTTP 304 省流增量更新）并预置内置 `ntp:` 配置块（`ntp.aliyun.com`、`write-to-system: false`；经实测 `verge-mihomo v1.19.35` 在 Windows TUN 严格路由下双栈 UDP 绑口易超时，默认置 `enable: false` 避免告警日志，非 TUN 场景按需开启）；在 `tun` 中显式配置 `mtu: 1500`、`disable-icmp-forwarding: false` 及防 DNS 泄露说明版 `route-exclude-address` 注释。
+- **抗抖动防风控容灾与协议清洗**：保持 24 枚可见组与统一高清图标不变，将 `🌐 非港容灾` 容差提升至 `100ms`、5 个区域 `*-自动` 组容差提升至 `50ms`，并新增隐藏 `type: fallback` 稳态故障转移组 **`🛡️ 稳态容灾`** 与 **`🌐 非港稳态`**（严选 0 抖动固定区序列，专治 Claude / ChatGPT / 海外支付账号频繁切 IP 风控）；所有通配选节点组补充 `exclude-type: 'Direct|Reject'`。
+- **Stage 6 高频海外金融与学术规则补齐**：在 `common` / `Match` 之前补充 PayPal（`paypal.com`、`paypalobjects.com`）、Stripe、Wise（`wise.com`、`transferwise.com`）与 `arxiv.org` 直达分流，避免落入 `🐟 漏网之鱼`。
+- **新增 `override.js` 扩展脚本与 GitHub Actions CI**：新增原生适配 Clash Verge Rev 的 [`override.js`](./override.js)（支持直接保留原机场订阅与流量条注入全套配置）及 [`.github/workflows/validate.yml`](./.github/workflows/validate.yml)（每次提交与每周定期自动执行最新 Mihomo 内核 `-t` 校验、`override.js` 等价比对，以及全部 `33` 项规则集、`4` 项 Geo URL 和 `24` 枚图标的 HTTP 存活巡检）。
+
 ## [2026-12-27] 规范主配置注释结构，文字注释全部独立置于代码上方
 
 - **全局模块化纯文字注释与零行尾注释**：为 `Windows-Clash-Verge.yaml` 全部 11 个主模块、子块与 8 阶段规则漏斗补充独立文字注释并空行分隔，移除装饰分割线及所有与代码同行的行尾 `#` 注释（含 `prefer-h3`、`respect-rules`、节点模板示例与 `README.md` 示例块），保持 `yaml.safe_load` 解析结果与原配置 100% 等价。

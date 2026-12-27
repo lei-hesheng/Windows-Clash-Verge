@@ -1,0 +1,173 @@
+name: Validate Config & Check Upstream Rulesets
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-config:
+    name: Validate YAML, override.js & Mihomo Core Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python & PyYAML
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install PyYAML
+        run: pip install --no-cache-dir pyyaml
+
+      - name: Download latest MetaCubeX Mihomo core
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - << 'PY'
+          import json, urllib.request, gzip, shutil, os, stat
+          req = urllib.request.Request(
+              "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
+              headers={"Accept": "application/vnd.github+json", "User-Agent": "ci-validator"}
+          )
+          data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+          asset = next(
+              a for a in data["assets"]
+              if a["name"].startswith("mihomo-linux-amd64-")
+              and a["name"].endswith(".gz")
+              and "compatible" not in a["name"]
+              and "v2" not in a["name"]
+              and "v3" not in a["name"]
+              and "go" not in a["name"]
+          )
+          print("Downloading", asset["name"])
+          urllib.request.urlretrieve(asset["browser_download_url"], "/tmp/mihomo.gz")
+          with gzip.open("/tmp/mihomo.gz", "rb") as fin, open("/tmp/mihomo", "wb") as fout:
+              shutil.copyfileobj(fin, fout)
+          os.chmod("/tmp/mihomo", os.stat("/tmp/mihomo").st_mode | stat.S_IEXEC)
+          PY
+          /tmp/mihomo -v
+
+      - name: Static checks, override.js parity & comment hygiene
+        run: |
+          python - << 'PY'
+          import json, subprocess, yaml
+
+          raw = open("Windows-Clash-Verge.yaml", encoding="utf-8").read()
+          lines = raw.splitlines()
+          assert lines[0].startswith("#SUBSCRIBED "), "Missing #SUBSCRIBED header"
+
+          inline_comments = [
+              (i, l) for i, l in enumerate(lines, 1)
+              if l.lstrip() and not l.lstrip().startswith("#") and " #" in l.lstrip() and "/dns-query#" not in l
+          ]
+          assert not inline_comments, f"Inline comments found: {inline_comments}"
+
+          unquoted_dns = [
+              (i, l) for i, l in enumerate(lines, 1)
+              if l.lstrip().startswith("- https://") and "#" in l
+          ]
+          assert not unquoted_dns, f"Unquoted DNS fragment found: {unquoted_dns}"
+
+          main_cfg = yaml.safe_load(raw)
+
+          js_res = subprocess.check_output(
+              [
+                  "node",
+                  "-e",
+                  'const fn = require("./override.js"); const out = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); console.log(JSON.stringify(out));',
+              ],
+              text=True,
+          )
+          override_cfg = json.loads(js_res)
+          for k in main_cfg:
+              if k == "proxies":
+                  continue
+              assert k in override_cfg, f"Missing key in override.js: {k}"
+              assert override_cfg[k] == main_cfg[k], f"Mismatch in override.js for key: {k}"
+
+          with open("/tmp/override_out.yaml", "w", encoding="utf-8") as f:
+              yaml.safe_dump(override_cfg, f, allow_unicode=True, sort_keys=False)
+
+          print("Static hygiene & override.js parity checks passed cleanly.")
+          PY
+
+      - name: Run Mihomo -t on Windows-Clash-Verge.yaml & override.js output
+        run: |
+          mkdir -p /tmp/mihomo_home
+          /tmp/mihomo -d /tmp/mihomo_home -t -f Windows-Clash-Verge.yaml
+          /tmp/mihomo -d /tmp/mihomo_home -t -f /tmp/override_out.yaml
+
+  check-upstream-urls:
+    name: Verify Upstream Ruleset, Geo & Icon URLs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python & PyYAML
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check all 33 rule-providers, geox-url & 24 icon URLs
+        run: |
+          pip install --no-cache-dir pyyaml
+          python - << 'PY'
+          import sys, time, urllib.request, yaml
+
+          cfg = yaml.safe_load(open("Windows-Clash-Verge.yaml", encoding="utf-8"))
+          urls = []
+          for name, rp in cfg.get("rule-providers", {}).items():
+              urls.append((f"rule-provider:{name}", rp["url"]))
+          for k, u in cfg.get("geox-url", {}).items():
+              urls.append((f"geox-url:{k}", u))
+          seen_icons = set()
+          for g in cfg.get("proxy-groups", []):
+              u = g.get("icon")
+              if u and u not in seen_icons:
+                  seen_icons.add(u)
+                  urls.append((f"icon:{g['name']}", u))
+
+          failed = []
+          for label, url in urls:
+              ok = False
+              last_err = None
+              for method in ("HEAD", "GET"):
+                  for attempt in range(3):
+                      try:
+                          headers = {"User-Agent": "clash.meta"}
+                          if method == "GET":
+                              headers["Range"] = "bytes=0-1023"
+                          req = urllib.request.Request(url, headers=headers, method=method)
+                          with urllib.request.urlopen(req, timeout=20) as resp:
+                              if resp.status in (200, 206):
+                                  ok = True
+                                  break
+                      except Exception as e:
+                          last_err = e
+                          time.sleep(1)
+                  if ok:
+                      break
+              print(f"[{'OK' if ok else 'FAIL'}] {label} -> {url}" + (f" ({last_err})" if not ok else ""))
+              if not ok:
+                  failed.append((label, url, str(last_err)))
+
+          assert not failed, f"Failed URLs: {failed}"
+          print(f"All {len(urls)} upstream URLs reachable.")
+          PY
