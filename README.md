@@ -20,7 +20,7 @@
 
 - **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 无损 `.mrs` 热路径优化**
   - 核心远程规则（`30 / 33` 项）采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名/CIDR 长度相关，与规则体量无关；Stage 2 采用「13 条内联离线保底 CIDR + `局域网IP段`（`geoip/private.mrs`）」配合 Stage 8 `中国大陆IP段`（`geoip/cn.mrs`），彻底移除 `GEOIP,LAN` 与重复 `GEOIP,CN`，免去运行时加载 `Country.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
-  - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
+  - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
 - **🔒 DNS 防泄露与 TUN 严格路由架构**
   - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
@@ -44,7 +44,7 @@ flowchart TD
     Stage3 -->|正常流量| Stage35["3.5 桌面进程直连 & 会议 / 聊天 UDP 例外"]
     Stage35 -->|下载器 / 会议 / 国内聊天 UDP| DirectP["🎯 全球直连"]
     Stage35 -->|Discord / Telegram UDP| ChatP["💬 即时通讯"]
-    Stage35 -->|其他流量| Stage4["4. WebRTC 防泄露 (关键词 + 门控正则 + 12 端口 OR)"]
+    Stage35 -->|其他流量| Stage4["4. WebRTC 防泄露 (关键词 + 门控正则 + 单条 12 端口范围规则)"]
     Stage4 -->|STUN / WebRTC| Drop1["REJECT-DROP"]
     Stage4 -->|正常流量| Stage5["5. 系统探活 / 国内 Direct CDN / 非 .cn NAS & QUIC 阻断"]
     Stage5 -->|海外 UDP:443| RejectQ["QUIC REJECT (豁免国内域名/IP)"]
@@ -112,6 +112,7 @@ proxy-providers:
       expected-status: 204
       interval: 600
       timeout: 3000
+      max-failed-times: 2
       lazy: false
 ```
 
@@ -186,6 +187,10 @@ proxies:
 > 2. **建议关闭客户端 IPv6 开关**：进入 **设置 → Clash 设置**，将 **`IPv6`** 关闭。实测表明 Clash Verge Rev 开启 UI `IPv6` 后会强制覆写配置里的 `ipv6: false` 与 `dns.ipv6: false` 为 `true`，若本地宽带路由器下发了 IPv6 链路 DNS（如 `fe80::1`），极易触发 IPv6 链路级 DNS 泄露。
 > 3. **关闭全局 DNS 覆写**：确认未在客户端 **设置** 中开启独立覆盖 `DNS` 的全局覆写选项，以免顶替本配置内置的分流 DoH 策略。
 > 4. **关闭浏览器独立加密 DNS**：Chrome / Edge 建议关闭「使用安全 DNS（Secure DNS）」，防止浏览器自发直连阿里/DNSPod DoH 绕过 Clash Verge 规则引擎；若使用局域网直连或终端工具，必要时可在管理员终端关闭 Windows 智能多宿主解析（SMHNR）。
+>
+> **24 小时无人值守自主更新运行建议**：
+> - 在 **订阅（Profiles）** → 右键 `Windows-Clash-Verge` → **编辑信息** 中确认开启自动更新并设置更新周期（例如 `1440` 分钟 / 每天一次）；本配置保留 `#SUBSCRIBED` 头、33 项错峰规则集、`etag-support: true`（304 省流增量拉取）与 `geo-auto-update: true`，可与本地 Merge 扩展配置叠加生效而不覆盖机场订阅。
+> - 在 **设置** 中建议开启 **开机自启**、**静默启动** 与 **自动清理日志**，并保持 **自动进入轻量模式** 关闭，确保系统重启或长期挂机后后台探活与自动容灾持续在线。
 
 > [!NOTE]
 > **冷启动测速与直连显示说明（正常机制，非线路异常）**：
@@ -278,7 +283,7 @@ proxies:
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
 7. **无损 `.mrs` 规则与桌面热路径优化（零功能/零远程更新损失）**：在保留全量 33 项远程更新与 3 项无法无损替代的 Sukka 文本规则（`AI语音IP段` 含 `IP-ASN,399358` 与 853 条语音 CIDR、`微软国内CDN` 含 4 条 Office CDN、`Sukka直连规则` 含 `DOMAIN-KEYWORD`/`PROCESS-NAME`）的基础上，将 `苹果国内CDN` 无损升级为 MetaCubeX `apple-cn.mrs`（`30/33` 规则集采用二进制 `.mrs`），新增 `局域网IP段`（`geoip/private.mrs`）搭配 Stage 2 内联 13 条核心 CIDR 移除 `GEOIP,LAN` 及 Stage 5/8 重复 `GEOIP,CN`（免加载 `Country.mmdb`），并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
-8. **对标社区顶尖配置补全高阶特性与工程自动化**：启用 `global-ua: clash.meta`、`etag-support: true`（304 省流更新）并预置核心内置 `ntp:` 完整模板（经在 Windows TUN 严格路由下实测内核 `bind_windows.go` 双栈 `udp6` 绑口会超时告警，默认置为 `enable: false`，由系统时间服务配合 Stage 2 `UDP:123` 放行校时，纯系统代理无 TUN 场景可一键开启）；显式补充 `tun.mtu: 1500`、`disable-icmp-forwarding: false` 与安全注释版 `route-exclude-address`；调大防抖容差并新增 `🛡️ 稳态容灾` / `🌐 非港稳态`（`fallback` 隐藏组）抑制 AI 与支付场景跨区切 IP 触发风控，同步加上 `exclude-type: 'Direct|Reject'` 与 Stage 6 PayPal / Stripe / Wise / arXiv 直达分流；配套提供 [`override.js`](./override.js) 扩展脚本及 `.github/workflows/validate.yml` 自动语法与上游存活巡检。
+8. **对标社区顶尖配置补全高阶特性与工程自动化**：启用 `global-ua: clash.meta`、`etag-support: true`（304 省流更新）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct` 并预置核心内置 `ntp:` 完整模板（经在 Windows TUN 严格路由下实测内核 `bind_windows.go` 双栈 `udp6` 绑口会超时告警，默认置为 `enable: false`，由系统时间服务配合 Stage 2 `UDP:123` 放行校时，纯系统代理无 TUN 场景可一键开启）；显式补充 `tun.mtu: 1500`、`disable-icmp-forwarding: false` 与安全注释版 `route-exclude-address`；调大防抖容差并新增 `🛡️ 稳态容灾` / `🌐 非港稳态`（`fallback` 隐藏组）抑制 AI 与支付场景跨区切 IP 触发风控，同步加上 `exclude-type: 'Direct|Reject'` 与 Stage 6 PayPal / Stripe / Wise / arXiv 直达分流，并将 Stage 4 12 端口 `OR` 树合并为单条多范围 `DST-PORT` 规则；配套提供模块化无深拷贝 [`override.js`](./override.js) 扩展脚本及 `.github/workflows/validate.yml` 自动语法、多调用隔离与上游存活巡检。
 
 ---
 

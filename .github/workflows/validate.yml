@@ -90,7 +90,7 @@ jobs:
               [
                   "node",
                   "-e",
-                  'const fn = require("./override.js"); const out = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); console.log(JSON.stringify(out));',
+                  'const fn = require("./override.js"); const out1 = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); out1.dns["nameserver-policy"]["+.cn"].push("mutated"); out1["proxy-groups"][0].proxies.push("mutated"); out1.rules.push("MATCH,REJECT"); const out2 = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); console.log(JSON.stringify(out2));',
               ],
               text=True,
           )
@@ -148,22 +148,27 @@ jobs:
           for label, url in urls:
               ok = False
               last_err = None
-              for method in ("HEAD", "GET"):
-                  for attempt in range(3):
-                      try:
-                          headers = {"User-Agent": "clash.meta"}
-                          if method == "GET":
-                              headers["Range"] = "bytes=0-1023"
-                          req = urllib.request.Request(url, headers=headers, method=method)
-                          with urllib.request.urlopen(req, timeout=20) as resp:
-                              if resp.status in (200, 206):
-                                  ok = True
-                                  break
-                      except Exception as e:
-                          last_err = e
-                          time.sleep(1)
-                  if ok:
-                      break
+              for attempt in range(3):
+                  try:
+                      headers = {
+                          "User-Agent": "clash.meta",
+                          "Range": "bytes=0-1023",
+                      }
+                      req = urllib.request.Request(url, headers=headers, method="GET")
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          body = resp.read(1024)
+                          if resp.status not in (200, 206) or not body:
+                              last_err = f"status={resp.status}, len={len(body)}"
+                          elif url.endswith(".png") and not body.startswith(b"\x89PNG\r\n\x1a\n"):
+                              last_err = "invalid PNG magic"
+                          elif (url.endswith(".mrs") or url.endswith(".txt")) and body.lstrip()[:1] == b"<":
+                              last_err = "unexpected HTML payload"
+                          else:
+                              ok = True
+                              break
+                  except Exception as e:
+                      last_err = e
+                  time.sleep(1)
               print(f"[{'OK' if ok else 'FAIL'}] {label} -> {url}" + (f" ({last_err})" if not ok else ""))
               if not ok:
                   failed.append((label, url, str(last_err)))

@@ -2,6 +2,12 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 体积、运行内存、加载速度与 24 小时稳态无损优化
+
+- **重构 [`override.js`](./override.js)（体积 ↓ ~48%，消除运行时 `JSON.stringify`/`JSON.parse` 深拷贝）**：提取 DoH 列表、规则源前缀、策略组排序与正则常量为共享配置与纯工厂函数，按需直接构建独立配置对象并移除 8 次 `JSON.parse(JSON.stringify(...))` 序列化克隆；文件体积由 `60,044` 字节（`1,664` 行）精简至 `31,172` 字节（`807` 行），同时保持每次调用返回互不污染的独立对象且与主配置 YAML 100% 深拷贝等价。
+- **规则热路径与内核低内存参数显式锁定**：在 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 模块 03 显式声明 `geodata-loader: memconservative` 与 `geosite-matcher: succinct`；将 Stage 4 WebRTC 12 分支 `OR` 端口树合并为单条多范围匹配 `DST-PORT,3478-3479/5348-5349/19302-19309,REJECT-DROP`（经 `verge-mihomo v1.19.35` 实测端口范围匹配精确一致），保留全量 `lazy: false` 主动探活保障 24 小时无人值守不间断运行。
+- **增强 CI 多调用引用隔离与上游载荷巡检**：在 [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) 增加对 `override.js` 连续调用并篡改首份输出的隔离断言，以及 61 条远程规则集/Geo/图标的真实载荷头校验（拦截假 200 HTML 页面）；同步为 [`override.js`](./override.js) 与 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) `proxy-providers` 补充 `max-failed-times: 2` 24 小时主动故障重测。
+
 ## [2026-12-27] 对标开源顶尖配置补齐全套高阶功能、扩展脚本与自动化巡检
 
 - **内核稳定性与增量缓存增强**：新增 `global-ua: clash.meta`、`etag-support: true`（HTTP 304 省流增量更新）并预置内置 `ntp:` 配置块（`ntp.aliyun.com`、`write-to-system: false`；经实测 `verge-mihomo v1.19.35` 在 Windows TUN 严格路由下双栈 UDP 绑口易超时，默认置 `enable: false` 避免告警日志，非 TUN 场景按需开启）；在 `tun` 中显式配置 `mtu: 1500`、`disable-icmp-forwarding: false` 及防 DNS 泄露说明版 `route-exclude-address` 注释。

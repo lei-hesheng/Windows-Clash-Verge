@@ -25,11 +25,13 @@ profile:
   store-selected: true
   store-fake-ip: true
 
-# 【模块 03】Geo 数据库自动更新配置（每周自动同步）
-# 说明：配置已通过 .mrs 优化免除 Country.mmdb 依赖，此处主要为 ASN 等保留数据库提供更新源。
+# 【模块 03】Geo 数据库自动更新与低内存匹配引擎（每周自动同步）
+# 说明：配置已通过 .mrs 优化免除 Country.mmdb 依赖，此处显式锁定 memconservative 低内存加载与 succinct 字典树匹配，并为 ASN 等保留数据库提供更新源。
 
 geo-auto-update: true
 geo-update-interval: 168
+geodata-loader: memconservative
+geosite-matcher: succinct
 geox-url:
   geo-ip: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat
   mmdb: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb
@@ -634,6 +636,7 @@ proxies: []
 #       expected-status: 204
 #       interval: 600
 #       timeout: 3000
+#       max-failed-times: 2
 #       lazy: false
 #   airport:
 #     type: http
@@ -654,6 +657,7 @@ proxies: []
 #       expected-status: 204
 #       interval: 600
 #       timeout: 3000
+#       max-failed-times: 2
 #       lazy: false
 
 # 【模块 11】策略组编排（24 个可见组 + 7 个隐藏容灾测速子组 + GLOBAL）
@@ -1235,7 +1239,7 @@ rules:
 - DOMAIN-KEYWORD,turnserver,REJECT-DROP
 - DOMAIN-KEYWORD,turn-server,REJECT-DROP
 - AND,((DOMAIN-KEYWORD,turn),(DOMAIN-REGEX,(^|\.)turn-?[0-9]+\.)),REJECT-DROP
-- OR,((DST-PORT,3478),(DST-PORT,19302),(DST-PORT,5349),(DST-PORT,3479),(DST-PORT,5348),(DST-PORT,19303),(DST-PORT,19304),(DST-PORT,19305),(DST-PORT,19306),(DST-PORT,19307),(DST-PORT,19308),(DST-PORT,19309)),REJECT-DROP
+- DST-PORT,3478-3479/5348-5349/19302-19309,REJECT-DROP
 
   # [阶段 5] 系统网络探测、国内 Direct CDN、NAS 例外与海外 QUIC (UDP:443) 阻断
 
