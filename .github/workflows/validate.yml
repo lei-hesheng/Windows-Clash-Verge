@@ -108,7 +108,7 @@ jobs:
         run: |
           pip install --no-cache-dir pyyaml zstandard
           python - << 'PY'
-          import pathlib, sys, time, urllib.request, yaml
+          import pathlib, random, sys, time, urllib.request, yaml
           sys.path.insert(0, "scripts")
           from build_mrs_rulesets import decode_mrs_summary
 
@@ -129,10 +129,13 @@ jobs:
                   urls.append((f"icon:{g['name']}", u))
 
           failed = []
-          for label, url in urls:
+          max_attempts = 5
+          for idx, (label, url) in enumerate(urls):
+              if idx > 0:
+                  time.sleep(0.15)
               ok = False
               last_err = None
-              for attempt in range(3):
+              for attempt in range(max_attempts):
                   try:
                       headers = {
                           "User-Agent": "clash.meta",
@@ -152,7 +155,8 @@ jobs:
                               break
                   except Exception as e:
                       last_err = e
-                  time.sleep(1)
+                  if attempt + 1 < max_attempts:
+                      time.sleep((2 ** attempt) * 1.5 + random.uniform(0.0, 0.8))
               print(f"[{'OK' if ok else 'FAIL'}] {label} -> {url}" + (f" ({last_err})" if not ok else ""))
               if not ok:
                   failed.append((label, url, str(last_err)))
