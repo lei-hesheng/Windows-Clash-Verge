@@ -85,6 +85,9 @@ jobs:
           assert not unquoted_dns, f"Unquoted DNS fragment found: {unquoted_dns}"
 
           main_cfg = yaml.safe_load(raw)
+          assert all(rp["format"] == "mrs" for rp in main_cfg["rule-providers"].values()), "Non-MRS rule-provider found"
+          intervals = sorted(rp["interval"] for rp in main_cfg["rule-providers"].values())
+          assert all(intervals[i] - intervals[i - 1] >= 28800 for i in range(1, len(intervals))), "Intervals too close"
 
           js_res = subprocess.check_output(
               [
@@ -125,11 +128,16 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check all 33 rule-providers, geox-url & 24 icon URLs
+      - name: Check all 36 rule-providers, geox-url & 24 icon URLs
         run: |
-          pip install --no-cache-dir pyyaml
+          pip install --no-cache-dir pyyaml zstandard
           python - << 'PY'
-          import sys, time, urllib.request, yaml
+          import pathlib, sys, time, urllib.request, yaml
+          sys.path.insert(0, "scripts")
+          from build_mrs_rulesets import decode_mrs_summary
+
+          for p in sorted(pathlib.Path("mrs").glob("*.mrs")):
+              print("Local MRS:", p.name, decode_mrs_summary(p.read_bytes()))
 
           cfg = yaml.safe_load(open("Windows-Clash-Verge.yaml", encoding="utf-8"))
           urls = []

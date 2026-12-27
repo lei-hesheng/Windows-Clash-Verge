@@ -7,7 +7,7 @@
 [![Client](https://img.shields.io/badge/Client-Clash%20Verge%20Rev-blue?style=flat-square)](https://github.com/clash-verge-rev/clash-verge-rev)
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
-[![Rule Providers](https://img.shields.io/badge/Rule%20Providers-33-orange?style=flat-square)](#六33-项远程规则集与错峰周期)
+[![Rule Providers](https://img.shields.io/badge/Rule%20Providers-36-orange?style=flat-square)](#六36-项远程规则集与错峰周期)
 [![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-24-purple?style=flat-square)](#五策略组架构说明24-个可见组--7-个隐藏容灾测速子组--global)
 
 </div>
@@ -18,16 +18,18 @@
 
 `Windows-Clash-Verge` 是基于上游 Stash 配置母本 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 完整复刻并深度适配 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 的开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**）：
 
-- **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 无损 `.mrs` 热路径优化**
-  - 核心远程规则（`30 / 33` 项）采用二进制 `.mrs` Radix Trie 字典树，匹配复杂度与域名/CIDR 长度相关，与规则体量无关；Stage 2 采用「13 条内联离线保底 CIDR + `局域网IP段`（`geoip/private.mrs`）」配合 Stage 8 `中国大陆IP段`（`geoip/cn.mrs`），彻底移除 `GEOIP,LAN` 与重复 `GEOIP,CN`，免去运行时加载 `Country.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
+- **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 100% 二进制 `.mrs` 全自动编译**
+  - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka 的 HTTPDNS / PCDN / 遥测 / 直连 / AI 语音 IP 规则为本仓库 `mrs/` 下的 `6` 枚精选 `.mrs`（`43,100 B` 缩减至 `5,578 B`，体积直降 `87.1%`），并去除原 `AI语音IP段` 中的 `IP-ASN,399358`（已由 Stage 6 Anthropic CIDR 覆盖），彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
+  - 新增 **24 小时防旁路与系统通道加固**：Stage 2 精准豁免 Apple 官方 `17.0.0.0/8` UDP `3478-3479`（FaceTime / Game Center STUN）；Stage 3 新增 `HTTPDNS拦截`、`HTTPDNS拦截IP`、`PCDN拦截` 与 `遥测丢弃`（配合 `DOMAIN-SUFFIX` 门控 `DOMAIN-WILDCARD`）；Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃；`fake-ip-filter` 与 `nameserver-policy` 同步覆盖 Apple 推送/OTA/时间同步及运营商 VoWiFi。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
 - **🔒 DNS 防泄露与 TUN 严格路由架构**
-  - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP，彻底消除自举与直连回退泄露。
-  - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
+  - **全链路加密 DNS 与出站隔离**：`default-nameserver` 采用纯 IP 加密 DoT/DoH（`tls://223.5.5.5` / `tls://1.12.12.12` / `https://223.5.5.5/dns-query` / `https://1.12.12.12/dns-query`），消除 `UDP/53` 明文引导；`proxy-server-nameserver` 与 `direct-nameserver` 显式绑定 `#DIRECT` 走中国大陆加密 DoH；默认 `nameserver` 仅保留 Google（`8.8.8.8` / `dns.google`）与 Cloudflare（`1.1.1.1` / `cloudflare-dns.com`）加密 DoH 并显式绑定 `#🚀 节点选择`（默认自动容灾且跟随手动切换），内置 `hosts` 固定四大 DoH 域名 IP（含 `dns.pub`），彻底消除自举与直连回退泄露。
+  - **精准域名分流隔离**：严格剔除含有海外域名的宽泛规则集（如全量 `苹果服务域名`、`微软服务域名`、`游戏下载CDN`、`BT下载Tracker`），仅将真正的国内规则集（`中国大陆域名`、`苹果国内CDN`、`微软中国服务`、`国内游戏平台`、`NTP授时服务`、`局域网与私有域`）及国内 CDN（Steam / Office / 网易等）导向大陆加密 DoH；内网/WSL2/Docker/PTR 交由本机 `system` 处理。
   - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`mtu: 1500`、`disable-icmp-forwarding: false`、`dns-hijack: [any:53, tcp://any:53]` 及可选 `route-exclude-address` 注释模板）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
-- **🔋 33 项远程规则错峰更新（1 ~ 14 天）**
-  - 全部 33 个 `rule-providers`（30 项二进制 `.mrs` + 3 项无损保留的 Sukka 文本规则集）的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布，避免集中拉取引发更新超时或限流。
+- **🔋 36 项远程规则错峰更新 + 上游云端自主同步**
+  - 全部 `36` 个 `rule-providers`（`100%` 二进制 `.mrs`）的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布（任意相邻间隔 `>= 8` 小时），避免集中拉取引发更新超时或限流。
+  - 仓库内置 GitHub Actions **每周全自动重编 `.mrs` 并验证推送**（`update-mrs.yml`）与 **每日上游 `zhouxingxing` 更新巡检**（`sync-upstream.yml`），实现上游数据源云端自主同步更新、配置改动自动感知与校验全绿拦截。
 - **🎯 纯净占位与现代协议支持**
   - 模板保持 `proxies: []` 纯净结构，预留本地直填与 `proxy-providers` 两种接入方式；兼容 Mihomo 现代协议（AnyTLS、VLESS Reality、Hysteria2、TUIC 等）、`client-fingerprint` 与 `dialer-proxy` 链式代理落地。
 
@@ -38,23 +40,23 @@
 ```mermaid
 flowchart TD
     Req["客户端连接 / DNS 请求"] --> Stage1["1. DNS 通道分流 & 2. 局域网 / NTP / AI 语音例外"]
-    Stage1 -->|局域网 / 国内 DoH / NTP| Direct1["🎯 全球直连"]
-    Stage1 -->|未命中| Stage3["3. iCloud 降级 / PCDN / 去广告 (.mrs)"]
-    Stage3 -->|广告 & 追踪| Reject1["🚫 广告拦截 / REJECT"]
+    Stage1 -->|局域网 / 国内 DoH / NTP / Apple STUN| Direct1["🎯 全球直连"]
+    Stage1 -->|未命中| Stage3["3. iCloud / 广告 / HTTPDNS / PCDN / 遥测 (.mrs)"]
+    Stage3 -->|广告 & HTTPDNS & PCDN & 遥测| Reject1["🚫 广告拦截 / REJECT / REJECT-DROP"]
     Stage3 -->|正常流量| Stage35["3.5 桌面进程直连 & 会议 / 聊天 UDP 例外"]
     Stage35 -->|下载器 / 会议 / 国内聊天 UDP| DirectP["🎯 全球直连"]
     Stage35 -->|Discord / Telegram UDP| ChatP["💬 即时通讯"]
-    Stage35 -->|其他流量| Stage4["4. WebRTC 防泄露 (关键词 + 门控正则 + 单条 12 端口范围规则)"]
-    Stage4 -->|STUN / WebRTC| Drop1["REJECT-DROP"]
-    Stage4 -->|正常流量| Stage5["5. 系统探活 / 国内 Direct CDN / 非 .cn NAS & QUIC 阻断"]
+    Stage35 -->|其他流量| Stage4["4. WebRTC & 第三方 853 旁路阻断 (关键词 + 门控正则 + 单条 13 端口范围规则)"]
+    Stage4 -->|STUN / WebRTC / DoT:853| Drop1["REJECT-DROP"]
+    Stage4 -->|正常流量| Stage5["5. 系统探活 / 推送 / VoWiFi / NAS & QUIC 阻断"]
     Stage5 -->|海外 UDP:443| RejectQ["QUIC REJECT (豁免国内域名/IP)"]
-    Stage5 -->|TCP 或 已放行| Stage6["6. 高频海外核心服务 (O(L) .mrs + 内联 AI + 流媒体 + 测速)"]
+    Stage5 -->|TCP 或 已放行| Stage6["6. 高频海外核心服务 (O(L) .mrs + 内联 AI + 金融学术 + 流媒体)"]
     Stage6 -->|命中海外业务| Proxy["对应业务策略组"]
     Stage6 -->|未命中| Stage7CN["7a. 中国大陆域名 (cn.mrs 提前截断)"]
     Stage7CN -->|国内流量| Direct2["🎯 全球直连"]
-    Stage7CN -->|剩余流量| Stage7Tail["7b. 国际游戏 -> 微软服务 -> IP 检测 -> 2 项 classical"]
+    Stage7CN -->|剩余流量| Stage7Tail["7b. 国际游戏 -> 微软服务 -> IP 检测 -> Sukka直连(.mrs) + 9 学术关键词 OR"]
     Stage7Tail -->|命中| TailPol["🎮 游戏 / 🚀 节点选择 / 🎯 直连"]
-    Stage7Tail -->|未命中| Stage8["8. 兜底: 国外流媒体 -> IP-CIDR(no-resolve) -> 中国大陆IP段(.mrs) -> MATCH"]
+    Stage7Tail -->|未命中| Stage8["8. 兜底: 国外流媒体 -> 全 .mrs IP-CIDR(no-resolve) -> MATCH"]
     Stage8 --> Final["🐟 漏网之鱼"]
 ```
 
@@ -64,14 +66,22 @@ flowchart TD
 
 ```text
 Windows-Clash-Verge/
-├── Windows-Clash-Verge.yaml       # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── override.js                    # Clash Verge Rev 原订阅保留流量条扩展脚本（与主配置 100% 同步）
-├── .github/workflows/validate.yml # GitHub Actions 自动校验 Mihomo 语法、脚本一致性与 33 项规则链接存活
-├── icons/                         # 24 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
-├── README.md                      # 项目说明文档、使用指南、策略组与规则集清单
-├── CHANGELOG.md                   # 桌面端适配与优化变更记录
-├── LICENSE                        # MIT 开源许可证
-└── .gitignore                     # 本地私有节点与运行缓存目录忽略规则
+├── Windows-Clash-Verge.yaml           # Clash Verge Rev (Mihomo) 桌面端优化配置母本
+├── override.js                        # Clash Verge Rev 原订阅保留流量条扩展脚本（与主配置 100% 同步）
+├── mrs/                               # 自动编译去重的 6 枚二进制 .mrs（HTTPDNS / PCDN / 遥测 / Sukka / AI语音IP）
+├── scripts/
+│   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本
+├── .github/
+│   ├── upstream-sync.json             # 上游 lei-hesheng/zhouxingxing 已同步 commit 基线记录
+│   └── workflows/
+│       ├── validate.yml               # 自动校验 Mihomo 语法、override.js 等价性与 36 项规则/图标存活
+│       ├── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
+│       └── sync-upstream.yml          # 每日自动巡检上游 zhouxingxing 更新并创建追踪 Issue
+├── icons/                             # 24 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
+├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
+├── CHANGELOG.md                       # 桌面端适配与优化变更记录
+├── LICENSE                            # MIT 开源许可证
+└── .gitignore                         # 本地私有节点与运行缓存目录忽略规则
 ```
 
 ---
@@ -162,7 +172,7 @@ proxies:
 
 1. 在 **Clash Verge Rev** 中正常导入你的机场原始订阅。
 2. 下载或复制仓库 [`override.js`](./override.js)（Raw 地址：`https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/override.js`），在客户端 **订阅（Profiles）** → 右键机场订阅 → **编辑扩展脚本（Script）**（或作为全局扩展脚本）保存并启用。
-3. 脚本会原样保留订阅内的节点、`proxy-providers` 流量信息及 `lazy: false` 24 小时探活，并将全套防 DNS 泄露、NTP 时钟、TUN、Sniffer、33 项 `.mrs` 规则与 24 个策略组一键注入生效（由 GitHub Actions 自动校验与主配置 YAML 100% 等价）。
+3. 脚本会原样保留订阅内的节点、`proxy-providers` 流量信息及 `lazy: false` 24 小时探活，并将全套防 DNS 泄露、NTP 时钟、TUN、Sniffer、36 项 `.mrs` 规则与 24 个策略组一键注入生效（由 GitHub Actions 自动校验与主配置 YAML 100% 等价）。
 
 ### 方式四：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
 
@@ -189,7 +199,7 @@ proxies:
 > 4. **关闭浏览器独立加密 DNS**：Chrome / Edge 建议关闭「使用安全 DNS（Secure DNS）」，防止浏览器自发直连阿里/DNSPod DoH 绕过 Clash Verge 规则引擎；若使用局域网直连或终端工具，必要时可在管理员终端关闭 Windows 智能多宿主解析（SMHNR）。
 >
 > **24 小时无人值守自主更新运行建议**：
-> - 在 **订阅（Profiles）** → 右键 `Windows-Clash-Verge` → **编辑信息** 中确认开启自动更新并设置更新周期（例如 `1440` 分钟 / 每天一次）；本配置保留 `#SUBSCRIBED` 头、33 项错峰规则集、`etag-support: true`（304 省流增量拉取）与 `geo-auto-update: true`，可与本地 Merge 扩展配置叠加生效而不覆盖机场订阅。
+> - 在 **订阅（Profiles）** → 右键 `Windows-Clash-Verge` → **编辑信息** 中确认开启自动更新并设置更新周期（例如 `1440` 分钟 / 每天一次）；本配置保留 `#SUBSCRIBED` 头、36 项错峰 `.mrs` 规则集、`etag-support: true`（304 省流增量拉取）与 `geo-auto-update: true`，可与本地 Merge 扩展配置叠加生效而不覆盖机场订阅。
 > - 在 **设置** 中建议开启 **开机自启**、**静默启动** 与 **自动清理日志**，并保持 **自动进入轻量模式** 关闭，确保系统重启或长期挂机后后台探活与自动容灾持续在线。
 
 > [!NOTE]
@@ -207,14 +217,14 @@ proxies:
 | `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，可选 `🛡️ 稳态容灾` / `🌐 非港容灾` / `🌐 非港稳态`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，支持一键切至防切 IP 的 `fallback` 稳态容灾、非港组或单区/单节点；海外 DoH DNS 与通用规则跟随本组 |
 | `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
 | `🛡️ 稳态容灾` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **固定优先级故障转移组**（`🇭🇰 香港自动` → `🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇹🇼 台湾自动` → `🇺🇸 美国自动`）：只要主区在线绝不因延迟抖动跳转 IP，仅在故障不可用时顺延切换；可在 `🚀 节点选择` 与常规业务组按需选用 |
-| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 100ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇹🇼 台湾自动` / `🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动`，严格排除香港，容差提高至 `100ms` 抑制跨区抖动）；供 `🎵 TikTok`、`🤖 AI服务` 等不支持香港的业务组默认首选 |
-| `🌐 非港稳态` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港固定优先级锁区故障转移组**（`🇹🇼 台湾自动` → `🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动`，严格排除香港）：主用地区存活时不跳转 IP，最适合 Claude / ChatGPT / PayPal / Wise 等对频繁跨区 IP 敏感的场景 |
-| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 台 / 新 / 日 / 美 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组 |
+| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 100ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动` / `🇹🇼 台湾自动`，严格排除香港，容差提高至 `100ms` 抑制跨区抖动）；供 `🎵 TikTok` 默认首选 |
+| `🌐 非港稳态` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港固定优先级锁区故障转移组**（`🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动` → `🇹🇼 台湾自动`，严格排除香港）：规避台湾跨区 IP 被 Google 误判为 `HKG`，且主用区存活时不跳转 IP，供 `🤖 AI服务`（Gemini / Claude / ChatGPT）默认首选 |
+| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港稳态`，含 `🌐 非港容灾` / 新 / 日 / 美 / 台 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组 |
 | `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
 | `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
 | `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 台 / 新 / 日 / 美 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组 |
+| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 新 / 日 / 美 / 台 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组 |
 | `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
 | `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 直连 / 5 地区 / 其它 / 全部） | 未被前置规则、CN 域名及中国大陆 IP 段匹配的最终兜底流量 |
 | `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true`、`expected-status: 204`、`max-failed-times: 2`、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
@@ -234,17 +244,18 @@ proxies:
 
 ---
 
-## 六、33 项远程规则集与错峰周期
+## 六、36 项远程规则集与错峰周期
 
 | 规则集名称 | 上游来源 | 格式 / 行为 | 更新周期 | 主要用途 |
 | :--- | :--- | :--- | :--- | :--- |
 | `秋风去广告` | AWAvenue | `domain` / `mrs` | `86400s` (1 天) | 拦截国内常用 App 开屏广告与内置广告 SDK |
 | `全局广告规则` | MetaCubeX | `domain` / `mrs` | `129600s` (1.5 天) | 全球通用广告与追踪域名拦截 |
-| `AI语音IP段` | Sukka | `classical` / `text` | `172800s` (2 天) | ChatGPT Voice 等实时语音底层 UDP CIDR |
+| `AI语音IP段` | Sukka（自编译 `mrs`） | `ipcidr` / `mrs` | `172800s` (2 天) | ChatGPT Voice 等实时语音底层 UDP 区间（移除冗余 ASN，免加载 `ASN.mmdb`） |
+| `HTTPDNS拦截` | MetaCubeX + VirgilClyne（自编译 `mrs`） | `domain` / `mrs` | `201600s` (2.3 天) | 拦截绕过系统 DNS 与 Fake-IP 的 App 内置 HTTPDNS 域名 |
 | `AI国际域名` | MetaCubeX | `domain` / `mrs` | `230400s` (2.7 天) | 国际主流生成式 AI 域名 |
-| `Sukka直连规则` | Sukka | `classical` / `text` | `259200s` (3 天) | 高频 CDN 与国内服务补充直连（处于 `cn.mrs` 之后执行） |
+| `Sukka直连规则` | Sukka（自编译 `mrs`） | `domain` / `mrs` | `259200s` (3 天) | 高频 CDN 与国内服务补充直连（剔除无效非 Windows 进程规则及重复项） |
 | `苹果国内CDN` | MetaCubeX (`apple-cn`) | `domain` / `mrs` | `288000s` (3.3 天) | Apple 国内分发节点高速直连（二进制 `.mrs`，全量覆盖原列表） |
-| `微软国内CDN` | Sukka | `classical` / `text` | `316800s` (3.7 天) | 微软国内 CDN 补齐直连（处于 `cn.mrs` 之后执行） |
+| `PCDN拦截` | Sukka（自编译 `mrs`） | `domain` / `mrs` | `316800s` (3.7 天) | 拦截 PCDN 域名（防后台偷跑上行与耗电） |
 | `常见代理域名` | MetaCubeX (`gfw`) | `domain` / `mrs` | `345600s` (4 天) | 常见受限海外域名（位于 `中国大陆域名` 之前保底代理） |
 | `中国大陆域名` | MetaCubeX (`cn`) | `domain` / `mrs` | `374400s` (4.3 天) | 核心国内域名集（中段提前截断大多数国内流量） |
 | `中国大陆IP段` | MetaCubeX (`geoip/cn`) | `ipcidr` / `mrs` | `403200s` (4.7 天) | 国内 IP 段兜底直连与 QUIC 豁免（全 `no-resolve`） |
@@ -259,18 +270,20 @@ proxies:
 | `国内游戏平台` | MetaCubeX | `domain` / `mrs` | `662400s` (7.7 天) | 国服游戏与国内厂商域名 |
 | `游戏下载CDN` | MetaCubeX | `domain` / `mrs` | `691200s` (8 天) | Steam / Epic / 暴雪等游戏大容量分流下载 CDN 直连 |
 | `苹果服务域名` | MetaCubeX | `domain` / `mrs` | `720000s` (8.3 天) | Apple 非 CDN 核心服务域名 |
-| `微软服务域名` | MetaCubeX | `domain` / `mrs` | `748800s` (8.7 天) | Microsoft 常规域直连（`www.bing.com` 与 `copilot` 已先行特例分流） |
+| `微软服务域名` | MetaCubeX | `domain` / `mrs` | `748800s` (8.7 天) | Microsoft 常规域直连（`www.bing.com` 与 `copilot` 已先行特例分流，已 100% 覆盖原微软国内 CDN） |
 | `微软中国服务` | MetaCubeX | `domain` / `mrs` | `777600s` (9 天) | 微软国内区专属服务域名 |
 | `IP归属地检测` | MetaCubeX | `domain` / `mrs` | `806400s` (9.3 天) | 常见 IP 与 ASN 查询类站点 |
 | `网速测试服务` | MetaCubeX | `domain` / `mrs` | `835200s` (9.7 天) | 国际测速平台与测速节点域名 |
 | `谷歌服务IP段` | MetaCubeX (`geoip/google`) | `ipcidr` / `mrs` | `864000s` (10 天) | Google 无域名直连 IP 兜底 |
 | `TelegramIP段` | MetaCubeX (`geoip/telegram`) | `ipcidr` / `mrs` | `892800s` (10.3 天) | Telegram MTProto 直连 IP 段兜底 |
+| `遥测丢弃` | Sukka（自编译 `mrs`） | `domain` / `mrs` | `921600s` (10.7 天) | 遥测域名走 `REJECT-DROP` 静默丢弃防重试风暴 |
 | `苹果智能AI` | MetaCubeX | `domain` / `mrs` | `950400s` (11 天) | Apple Intelligence 相关 AI 服务域名 |
+| `HTTPDNS拦截IP` | VirgilClyne（自编译 `mrs`） | `ipcidr` / `mrs` | `979200s` (11.3 天) | 拦截 HTTPDNS 直连 IPv4/IPv6（`,no-resolve`） |
 | `AppleTV流媒体` | MetaCubeX | `domain` / `mrs` | `1008000s` (11.7 天) | Apple TV+ 流媒体相关域名 |
 | `BT下载Tracker` | MetaCubeX | `domain` / `mrs` | `1065600s` (12.3 天) | 公共 BT Tracker 列表直连（避免 P2P 耗尽机场流量） |
 | `NTP授时服务` | MetaCubeX | `domain` / `mrs` | `1123200s` (13 天) | 系统时钟同步服务器直连 |
+| `局域网IP段` | MetaCubeX (`geoip/private`) | `ipcidr` / `mrs` | `1180800s` (13.7 天) | 全量 28 条私有与保留 IP 段直连（免加载 `Country.mmdb`，搭配内联 13 条 CIDR 离线兜底） |
 | `局域网与私有域` | MetaCubeX | `domain` / `mrs` | `1209600s` (14 天) | 内网及私有域名快速放行 |
-| `局域网IP段` | MetaCubeX (`geoip/private`) | `ipcidr` / `mrs` | `1209600s` (14 天) | 全量 28 条私有与保留 IP 段直连（免加载 `Country.mmdb`，搭配内联 13 条 CIDR 离线兜底） |
 
 ---
 
@@ -282,8 +295,8 @@ proxies:
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
-7. **无损 `.mrs` 规则与桌面热路径优化（零功能/零远程更新损失）**：在保留全量 33 项远程更新与 3 项无法无损替代的 Sukka 文本规则（`AI语音IP段` 含 `IP-ASN,399358` 与 853 条语音 CIDR、`微软国内CDN` 含 4 条 Office CDN、`Sukka直连规则` 含 `DOMAIN-KEYWORD`/`PROCESS-NAME`）的基础上，将 `苹果国内CDN` 无损升级为 MetaCubeX `apple-cn.mrs`（`30/33` 规则集采用二进制 `.mrs`），新增 `局域网IP段`（`geoip/private.mrs`）搭配 Stage 2 内联 13 条核心 CIDR 移除 `GEOIP,LAN` 及 Stage 5/8 重复 `GEOIP,CN`（免加载 `Country.mmdb`），并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
-8. **对标社区顶尖配置补全高阶特性与工程自动化**：启用 `global-ua: clash.meta`、`etag-support: true`（304 省流更新）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct` 并预置核心内置 `ntp:` 完整模板（经在 Windows TUN 严格路由下实测内核 `bind_windows.go` 双栈 `udp6` 绑口会超时告警，默认置为 `enable: false`，由系统时间服务配合 Stage 2 `UDP:123` 放行校时，纯系统代理无 TUN 场景可一键开启）；显式补充 `tun.mtu: 1500`、`disable-icmp-forwarding: false` 与安全注释版 `route-exclude-address`；调大防抖容差并新增 `🛡️ 稳态容灾` / `🌐 非港稳态`（`fallback` 隐藏组）抑制 AI 与支付场景跨区切 IP 触发风控，同步加上 `exclude-type: 'Direct|Reject'` 与 Stage 6 PayPal / Stripe / Wise / arXiv 直达分流，并将 Stage 4 12 端口 `OR` 树合并为单条多范围 `DST-PORT` 规则；配套提供模块化无深拷贝 [`override.js`](./override.js) 扩展脚本及 `.github/workflows/validate.yml` 自动语法、多调用隔离与上游存活巡检。
+7. **100% 二进制 `.mrs` 编译与免 `Country.mmdb` / `ASN.mmdb` 加载**：通过 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 将全部上游 `classical` 规则集去重编译为 `mrs/*.mrs`（`43,100 B` → `5,578 B`，`-87.1%`），并移除已被 Stage 6 Anthropic CIDR（`160.79.104.0/21` 与 `2607:6bc0::/32`）覆盖的 `IP-ASN,399358` 以及被 `microsoft.mrs` 100% 覆盖的 `微软国内CDN`；全配置实现 **`36/36 = 100%` 二进制 `.mrs`**，彻底摆脱运行时加载 `Country.mmdb` 与 `ASN.mmdb`，并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
+8. **24 小时抗泄露加固与云端自主更新闭环**：吸收上游 `24h` 加固补丁（HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`），并保留 Windows 专属增强（`🛡️ 稳态容灾`/`🌐 非港稳态`、Stage 6 PayPal/Stripe/Wise/arXiv 直达、模块化无深拷贝 [`override.js`](./override.js)）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周重编 `.mrs` 并过 `mihomo -t` 后直推 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日自动巡检上游 `zhouxingxing` 更新并开 Issue 追踪），实现规则与配置的无人值守自主同步。
 
 ---
 
@@ -292,16 +305,17 @@ proxies:
 本配置模板的规则体系、分流数据、客户端生态与矢量图标资产得益于以下优秀的开源项目与维护者，特此致谢：
 
 ### 1. 配置母本与生态支撑
-- **[lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing)** — 上游 Stash 配置母本（8 阶段分流漏斗设计、策略组架构与规则编排体系来源）
+- **[lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing)** — 上游 Stash 配置母本（8 阶段分流漏斗设计、策略组架构、100% `.mrs` 编译流水线与规则编排体系来源）
 - **[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)** — 高性能 Clash.Meta / Mihomo 代理内核（提供 `.mrs` Radix Trie 规则引擎、Fake-IP、DNS 分流、TUN 严格路由与现代代理协议支持）
 - **[clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)** — Windows 端 Clash Verge Rev 客户端与扩展配置（Merge）运行载体
 - **[Stash](https://stash.ws/)**（[官方文档](https://stash.wiki/)）— 上游配置原始目标平台与分流语法生态参考
 
-### 2. 规则集与 GeoIP / GeoSite 开源数据上游（33 项 `rule-providers` 与 `geox-url`）
-- **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** — 提供 `29` 项二进制 `.mrs` 规则集（含 `apple-cn.mrs`、`geoip/private.mrs`、`geoip/cn.mrs` 等）及 `geox-url` 中的 `geoip.dat`、`geoip.metadb`、`geosite.dat` 与 `GeoLite2-ASN.mmdb` 数据库
-- **[Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/)** / **[SukkaW/Surge](https://github.com/SukkaW/Surge)** — 提供 `微软国内CDN`、`Sukka直连规则` 与 `AI语音IP段`（`3` 项无损保留规则集）及规则分流参考
+### 2. 规则集与 GeoIP / GeoSite 开源数据上游（36 项 `rule-providers` 与 `geox-url`）
+- **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** — 提供 `30` 项二进制 `.mrs` 规则集（含 `apple-cn.mrs`、`geoip/private.mrs`、`geoip/cn.mrs` 等）与 `httpdns.list` 数据源及 `geox-url` 数据库
+- **[Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/)** / **[SukkaW/Surge](https://github.com/SukkaW/Surge)** — 提供 `PCDN拦截`、`遥测丢弃`、`Sukka直连规则` 与 `AI语音IP段` 原始数据源及规则分流参考
+- **[VirgilClyne/GetSomeFries](https://github.com/VirgilClyne/GetSomeFries)** — 提供 `HTTPDNS.Block.yaml` 域名与 IP 屏蔽数据源
 - **[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)** — 提供高精准度「秋风去广告」`.mrs` 规则，专注拦截国内常用 App 开屏广告与内置追踪 SDK
-- **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为 Sukka 国内 Apple / Microsoft CDN 等上游列表提供基础域名数据源
+- **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为上游国内 Apple / Microsoft CDN 等列表提供基础域名数据源
 
 ### 3. 策略组矢量图标资产与构建工具（24 枚 `512×512` 图标）
 - **[simple-icons/simple-icons](https://github.com/simple-icons/simple-icons)** — 提供 Apple、OpenAI、YouTube、Instagram、TikTok、GitHub、Telegram、Steam、Speedtest 等品牌官方矢量轮廓

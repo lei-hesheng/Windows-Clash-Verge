@@ -11,7 +11,7 @@ const ICON_PROXY = `${ICON_HOST}/b739607cfc3c232f4939ce82f8a09794884ad46e/icons/
 const ICON_NONHK = `${ICON_HOST}/2b368591753bdadbdf8524d168b9890177cade36/icons/failover-nonhk-hd.png`;
 
 const META_RULES = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo";
-const SKK_RULES = "https://ruleset.skk.moe/Clash";
+const REPO_MRS = `${ICON_HOST}/main/mrs`;
 const AWA_RULES = "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs";
 const GEOX_BASE = "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest";
 
@@ -36,6 +36,11 @@ const DOH_PROXY_SELECT = [
 const DOH_NONHK = [
   "https://8.8.8.8/dns-query#🌐 非港容灾",
   "https://1.1.1.1/dns-query#🌐 非港容灾"
+];
+
+const DOH_NONHK_STEADY = [
+  "https://8.8.8.8/dns-query#🌐 非港稳态",
+  "https://1.1.1.1/dns-query#🌐 非港稳态"
 ];
 
 const FILTER_INFO_BASE = "❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用";
@@ -70,17 +75,28 @@ const COMMON_GROUP_PROXIES = [
 const NONHK_GROUP_PROXIES = [
   "🌐 非港容灾",
   "🌐 非港稳态",
-  "🇹🇼 台湾节点",
   "🇸🇬 新加坡节点",
   "🇯🇵 日本节点",
   "🇺🇸 美国节点",
+  "🇹🇼 台湾节点",
+  "🌍 其它节点",
+  "📡 全部节点"
+];
+
+const AI_GROUP_PROXIES = [
+  "🌐 非港稳态",
+  "🌐 非港容灾",
+  "🇸🇬 新加坡节点",
+  "🇯🇵 日本节点",
+  "🇺🇸 美国节点",
+  "🇹🇼 台湾节点",
   "🌍 其它节点",
   "📡 全部节点"
 ];
 
 const AUTO_ALL_CHILDREN = ["🇭🇰 香港自动", "🇺🇸 美国自动", "🇸🇬 新加坡自动", "🇹🇼 台湾自动", "🇯🇵 日本自动"];
 const AUTO_STEADY_CHILDREN = ["🇭🇰 香港自动", "🇸🇬 新加坡自动", "🇯🇵 日本自动", "🇹🇼 台湾自动", "🇺🇸 美国自动"];
-const AUTO_NONHK_CHILDREN = ["🇹🇼 台湾自动", "🇸🇬 新加坡自动", "🇯🇵 日本自动", "🇺🇸 美国自动"];
+const AUTO_NONHK_CHILDREN = ["🇸🇬 新加坡自动", "🇯🇵 日本自动", "🇺🇸 美国自动", "🇹🇼 台湾自动"];
 
 // 【模块 01~04】全局运行参数、协商缓存、持久化、Geo 低内存加载与内置 NTP 模板
 function buildBaseSettings() {
@@ -127,6 +143,7 @@ function buildHosts() {
   return {
     "dns.alidns.com": ["223.5.5.5", "223.6.6.6"],
     "doh.pub": ["1.12.12.12", "120.53.53.53"],
+    "dns.pub": ["1.12.12.12", "120.53.53.53"],
     "dns.google": ["8.8.8.8", "8.8.4.4"],
     "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1"],
     "services.googleapis.cn": "services.googleapis.com"
@@ -204,7 +221,8 @@ function buildDns() {
     "+.copilot.microsoft.com", "www.bing.com", "rule-set:AppleTV流媒体"
   ], DOH_PROXY_SELECT);
 
-  addPolicy(["rule-set:苹果智能AI", "rule-set:AI国际域名", "rule-set:TikTok服务"], DOH_NONHK);
+  addPolicy(["rule-set:苹果智能AI", "rule-set:AI国际域名"], DOH_NONHK_STEADY);
+  addPolicy(["rule-set:TikTok服务"], DOH_NONHK);
 
   addPolicy([
     "rule-set:常见代理域名", "+.browserleaks.com", "+.browserleaks.org", "+.ipleak.net",
@@ -214,7 +232,8 @@ function buildDns() {
   ], DOH_PROXY_SELECT);
 
   addPolicy([
-    "captive.apple.com", "+.msftconnecttest.com", "+.msftncsi.com", "+.ip138.com",
+    "captive.apple.com", "+.push.apple.com", "time-ios.apple.com", "+.3gppnetwork.org",
+    "+.msftconnecttest.com", "+.msftncsi.com", "+.ip138.com",
     "+.ipip.net", "+.cip.cc", "+.ip.tool.lu", "+.steamcontent.com", "+.steamserver.net",
     "+.necdn.leihuo.netease.com", "res.cdn.office.net", "res-1.cdn.office.net",
     "res-2.cdn.office.net", "res-h3.public.cdn.office.net", "+.srv.nintendo.net",
@@ -223,8 +242,8 @@ function buildDns() {
     "+.volces.com", "+.cmpassport.com", "+.id6.me", "+.oray.com", "+.sunlogin.net",
     "+.todesk.com", "+.quickconnect.to", "+.synology.me", "+.ug.link", "+.ugnas.com",
     "+.plex.direct", "+.cn", "+.xn--fiqs8s", "+.xn--fiqz9s",
-    "rule-set:NTP授时服务", "rule-set:国内游戏平台", "rule-set:苹果国内CDN",
-    "rule-set:微软中国服务", "rule-set:中国大陆域名"
+    "rule-set:局域网与私有域", "rule-set:NTP授时服务", "rule-set:国内游戏平台",
+    "rule-set:苹果国内CDN", "rule-set:微软中国服务", "rule-set:中国大陆域名"
   ], DOH_CN_POLICY);
 
   addPolicy(["rule-set:IP归属地检测", "rule-set:网速测试服务"], DOH_PROXY_SELECT);
@@ -259,34 +278,43 @@ function buildDns() {
     "fake-ip-filter": [
       "*.lan", "*.local", "*.localdomain", "*.home.arpa",
       "rule-set:局域网与私有域", "rule-set:NTP授时服务", "rule-set:BT下载Tracker",
-      "captive.apple.com", "+.msftconnecttest.com", "+.msftncsi.com",
-      "+.srv.nintendo.net", "+.stun.playstation.net", "xbox.*.microsoft.com",
-      "+.xboxlive.com", "+.battlenet.com.cn", "+.wotgame.cn", "+.wggames.cn",
+      "captive.apple.com", "+.push.apple.com", "time-ios.apple.com",
+      "mesu.apple.com", "swscan.apple.com", "swcdn.apple.com",
+      "swdist.apple.com", "swdownload.apple.com", "swquery.apple.com",
+      "+.3gppnetwork.org", "+.msftconnecttest.com", "+.msftncsi.com",
+      "+.srv.nintendo.net", "+.cdn.nintendo.net", "+.stun.playstation.net",
+      "xbox.*.microsoft.com", "+.xboxlive.com", "xnotify.xboxlive.com",
+      "+.battlenet.com.cn", "+.wotgame.cn", "+.wggames.cn",
       "+.wsgames.cn", "+.wemeet.tencent.com", "localhost.ptlogin2.qq.com",
       "localhost.sec.qq.com", "+.wechatpay.cn", "+.wechatpay.com", "+.tenpay.com",
-      "+.alipay.com", "+.alipayobjects.com", "+.95516.com", "+.cmpassport.com",
+      "+.alipay.com", "+.alipayobjects.com", "+.95516.com",
+      "+.cmbchina.com", "+.cmbimg.com", "+.cmpassport.com",
       "+.wosms.cn", "+.id6.me", "+.10086.cn", "+.10010.com", "+.189.cn",
       "+.oray.com", "+.sunlogin.net", "+.todesk.com", "+.quickconnect.cn",
       "+.quickconnect.to", "+.synology.me", "+.ug.link", "+.ugnas.com",
-      "+.plex.direct", "+.in-addr.arpa", "+.ip6.arpa", "time.windows.com",
-      "time.*.com", "time.*.gov", "pool.ntp.org", "localhost.work.weixin.qq.com",
-      "+.steamcontent.com", "+.steamserver.net", "*.mshome.net", "host.docker.internal"
+      "+.plex.direct", "+.sandai.net", "+.in-addr.arpa", "+.ip6.arpa",
+      "time.windows.com", "time.*.com", "time.*.gov", "pool.ntp.org",
+      "localhost.work.weixin.qq.com", "+.steamcontent.com", "+.steamserver.net",
+      "*.mshome.net", "host.docker.internal"
     ],
     "nameserver-policy": policy
   };
 }
 
-// 【模块 09】33 项远程规则集定义（30 项 .mrs + 3 项无损文本）
+// 【模块 09】36 项远程规则集定义（100% 二进制 .mrs）
 function buildRuleProviders() {
   const providers = {};
   const specs = [
     ["IP归属地检测", "domain", "mrs", `${META_RULES}/geosite/category-ip-geo-detect.mrs`, "./ruleset/geosite_ip_geo_detect.mrs", 806400],
+    ["HTTPDNS拦截", "domain", "mrs", `${REPO_MRS}/httpdns.mrs`, "./ruleset/zhouxingxing_httpdns.mrs", 201600],
+    ["HTTPDNS拦截IP", "ipcidr", "mrs", `${REPO_MRS}/httpdns_ip.mrs`, "./ruleset/zhouxingxing_httpdns_ip.mrs", 979200],
+    ["PCDN拦截", "domain", "mrs", `${REPO_MRS}/pcdn.mrs`, "./ruleset/zhouxingxing_pcdn.mrs", 316800],
+    ["遥测丢弃", "domain", "mrs", `${REPO_MRS}/telemetry.mrs`, "./ruleset/zhouxingxing_telemetry.mrs", 921600],
     ["苹果国内CDN", "domain", "mrs", `${META_RULES}/geosite/apple-cn.mrs`, "./ruleset/geosite_apple_cn.mrs", 288000],
-    ["微软国内CDN", "classical", "text", `${SKK_RULES}/non_ip/microsoft_cdn.txt`, "./ruleset/sukkaw_microsoft_cdn.txt", 316800],
-    ["Sukka直连规则", "classical", "text", `${SKK_RULES}/non_ip/direct.txt`, "./ruleset/sukkaw_direct.txt", 259200],
-    ["AI语音IP段", "classical", "text", `${SKK_RULES}/ip/ai.txt`, "./ruleset/sukkaw_ai_ip.txt", 172800],
+    ["Sukka直连规则", "domain", "mrs", `${REPO_MRS}/sukka_direct.mrs`, "./ruleset/zhouxingxing_sukka_direct.mrs", 259200],
+    ["AI语音IP段", "ipcidr", "mrs", `${REPO_MRS}/ai_voice_ip.mrs`, "./ruleset/zhouxingxing_ai_voice_ip.mrs", 172800],
     ["局域网与私有域", "domain", "mrs", `${META_RULES}/geosite/private.mrs`, "./ruleset/geosite_private.mrs", 1209600],
-    ["局域网IP段", "ipcidr", "mrs", `${META_RULES}/geoip/private.mrs`, "./ruleset/geoip_private.mrs", 1209600],
+    ["局域网IP段", "ipcidr", "mrs", `${META_RULES}/geoip/private.mrs`, "./ruleset/geoip_private.mrs", 1180800],
     ["NTP授时服务", "domain", "mrs", `${META_RULES}/geosite/category-ntp.mrs`, "./ruleset/geosite_ntp.mrs", 1123200],
     ["全局广告规则", "domain", "mrs", `${META_RULES}/geosite/category-ads-all.mrs`, "./ruleset/geosite_ads.mrs", 129600],
     ["秋风去广告", "domain", "mrs", AWA_RULES, "./ruleset/awavenue_ads.mrs", 86400],
@@ -362,7 +390,7 @@ function buildProxyGroups() {
     probeGroup("🛡️ 稳态容灾", "fallback", `${ICON_MAIN}/failover-hd.png`, AUTO_STEADY_CHILDREN, { hidden: true }),
     probeGroup("🌐 非港容灾", "url-test", ICON_NONHK, AUTO_NONHK_CHILDREN, { tolerance: 100 }),
     probeGroup("🌐 非港稳态", "fallback", ICON_NONHK, AUTO_NONHK_CHILDREN, { hidden: true }),
-    selectGroup("🤖 AI服务", "ai-hd.png", NONHK_GROUP_PROXIES),
+    selectGroup("🤖 AI服务", "ai-hd.png", AI_GROUP_PROXIES),
     selectGroup("💬 即时通讯", "im-hd.png", COMMON_GROUP_PROXIES),
     selectGroup("🔍 谷歌服务", "google-hd.png", COMMON_GROUP_PROXIES),
     selectGroup("▶️ YouTube", "youtube-hd.png", COMMON_GROUP_PROXIES),
@@ -524,19 +552,34 @@ function buildRules() {
     "AND,((DOMAIN-SUFFIX,production.livekit.cloud),(DOMAIN-KEYWORD,chatgpt.))",
     "AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,AI语音IP段,no-resolve))"
   ]);
+  rules.push("AND,((NETWORK,UDP),(DST-PORT,3478-3479),(IP-CIDR,17.0.0.0/8,no-resolve)),🎯 全球直连");
 
   push("REJECT", [
     "AND,((DOMAIN-SUFFIX,apple-dns.net),(DOMAIN-KEYWORD,mask))",
     "DOMAIN-SUFFIX,mask.icloud.com",
     "DOMAIN-SUFFIX,mask-h2.icloud.com",
-    "DOMAIN-SUFFIX,mask-api.icloud.com",
-    "DOMAIN-SUFFIX,mcdn.bilivideo.com",
-    "DOMAIN-SUFFIX,mcdn.bilivideo.cn",
-    "DOMAIN-SUFFIX,edge.mountaintoys.cn",
-    "DOMAIN-SUFFIX,szbdyd.com"
+    "DOMAIN-SUFFIX,mask-api.icloud.com"
   ]);
 
-  push("🚫 广告拦截", ["RULE-SET,秋风去广告", "RULE-SET,全局广告规则"]);
+  push("🚫 广告拦截", [
+    "DOMAIN-SUFFIX,edge.mountaintoys.cn",
+    "RULE-SET,秋风去广告",
+    "RULE-SET,全局广告规则",
+    "RULE-SET,HTTPDNS拦截"
+  ]);
+  rules.push("RULE-SET,HTTPDNS拦截IP,🚫 广告拦截,no-resolve");
+  push("🚫 广告拦截", [
+    "RULE-SET,PCDN拦截",
+    "AND,((DOMAIN-SUFFIX,pull.yximgs.com),(OR,((DOMAIN-KEYWORD,-p2p-v2.pull.yximgs.com),(DOMAIN-KEYWORD,-p2p.pull.yximgs.com))))",
+    "AND,((DOMAIN-SUFFIX,douyucdn.cn),(OR,((DOMAIN-WILDCARD,dyp2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2pchunk-*.douyucdn.cn),(DOMAIN-WILDCARD,p2plive-*.douyucdn.cn),(DOMAIN-WILDCARD,stun*.douyucdn.cn))))",
+    "AND,((DOMAIN-SUFFIX,qq.com),(DOMAIN-WILDCARD,p2p*.qq.com))",
+    "AND,((DOMAIN-SUFFIX,bilivideo.com),(DOMAIN-WILDCARD,upos-sz-302*.bilivideo.com))"
+  ]);
+
+  push("REJECT-DROP", [
+    "RULE-SET,遥测丢弃",
+    "AND,((DOMAIN-SUFFIX,grammarly.io),(DOMAIN-WILDCARD,f-log*.grammarly.io))"
+  ]);
 
   push("🎯 全球直连", [
     "PROCESS-NAME,qbittorrent.exe",
@@ -568,11 +611,14 @@ function buildRules() {
     "DOMAIN-KEYWORD,turnserver",
     "DOMAIN-KEYWORD,turn-server",
     "AND,((DOMAIN-KEYWORD,turn),(DOMAIN-REGEX,(^|\\.)turn-?[0-9]+\\.))",
-    "DST-PORT,3478-3479/5348-5349/19302-19309"
+    "DST-PORT,853/3478-3479/5348-5349/19302-19309"
   ]);
 
   push("🎯 全球直连", [
     "DOMAIN,captive.apple.com",
+    "DOMAIN-SUFFIX,push.apple.com",
+    "DOMAIN,time-ios.apple.com",
+    "DOMAIN-SUFFIX,3gppnetwork.org",
     "DOMAIN-SUFFIX,msftconnecttest.com",
     "DOMAIN-SUFFIX,msftncsi.com"
   ]);
@@ -593,7 +639,8 @@ function buildRules() {
     "DOMAIN-SUFFIX,quickconnect.to",
     "DOMAIN-SUFFIX,synology.me",
     "DOMAIN-SUFFIX,ug.link",
-    "DOMAIN-SUFFIX,ugnas.com"
+    "DOMAIN-SUFFIX,ugnas.com",
+    "DOMAIN,international-gfe.download.nvidia.com"
   ]);
 
   rules.push(
@@ -613,32 +660,12 @@ function buildRules() {
     "RULE-SET,AI国际域名",
     "DOMAIN-SUFFIX,ai.com",
     "DOMAIN-KEYWORD,openai",
-    "DOMAIN,bridge.claudeusercontent.com",
-    "DOMAIN,claude.site",
-    "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
-    "DOMAIN-SUFFIX,geller-pa.googleapis.com",
-    "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
-    "DOMAIN,ai.google.dev",
-    "DOMAIN-SUFFIX,alkalimakersuite-pa.clients6.google.com",
-    "DOMAIN,jules.google.com",
-    "DOMAIN,antigravity-unleash.goog",
     "DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com",
-    "DOMAIN,gateway.ai.cloudflare.com",
-    "DOMAIN,api.jetbrains.ai",
-    "DOMAIN,openrouter.ai",
-    "DOMAIN,server.codeium.com",
-    "DOMAIN,server.self-serve.windsurf.com",
     "DOMAIN,cloud.zed.dev",
     "DOMAIN-SUFFIX,jetski-webchannel.googleapis.com",
     "AND,((DOMAIN-SUFFIX,run.app),(DOMAIN-KEYWORD,antigravity-))",
     "DOMAIN,autopush-cloudcode-pa.googleapis.com",
-    "DOMAIN,sandbox-cloudcode-pa.googleapis.com",
-    "DOMAIN-SUFFIX,antigravity.google",
-    "DOMAIN-SUFFIX,aicode.googleapis.com",
-    "DOMAIN,daily-cloudcode-pa.googleapis.com",
-    "DOMAIN,cloudcode-pa.googleapis.com",
-    "DOMAIN,antigravity-pa.googleapis.com",
-    "DOMAIN,antigravity.googleapis.com"
+    "DOMAIN,sandbox-cloudcode-pa.googleapis.com"
   ]);
 
   push("🤖 AI服务", ["IP-CIDR,160.79.104.0/21", "IP-CIDR6,2607:6bc0::/32"], true);
@@ -677,14 +704,7 @@ function buildRules() {
   ]);
 
   push("🔍 谷歌服务", ["DOMAIN-SUFFIX,xn--ngstr-lra8j.com", "RULE-SET,谷歌服务域名"]);
-
-  push("🏎️ 测速工具", [
-    "DOMAIN-SUFFIX,speedtest.net",
-    "DOMAIN-SUFFIX,ooklaserver.net",
-    "DOMAIN,speed.cloudflare.com",
-    "DOMAIN-SUFFIX,fast.com",
-    "RULE-SET,网速测试服务"
-  ]);
+  rules.push("RULE-SET,网速测试服务,🏎️ 测速工具");
 
   push("🚀 节点选择", [
     "DOMAIN-SUFFIX,paypal.com",
@@ -703,49 +723,24 @@ function buildRules() {
     "RULE-SET,苹果服务域名,🍎 苹果服务",
     "RULE-SET,中国大陆域名,🎯 全球直连",
     "RULE-SET,国际游戏平台,🎮 游戏平台",
-    "RULE-SET,微软服务域名,🎯 全球直连",
-    "DOMAIN-SUFFIX,ip.tool.lu,🎯 全球直连"
+    "RULE-SET,微软服务域名,🎯 全球直连"
   );
 
   push("🚀 节点选择", [
-    "DOMAIN-SUFFIX,ippure.com",
-    "DOMAIN-SUFFIX,browserleaks.com",
-    "DOMAIN-SUFFIX,browserleaks.org",
-    "DOMAIN-SUFFIX,ipleak.net",
     "DOMAIN-SUFFIX,ipleak.org",
-    "DOMAIN-SUFFIX,dnsleaktest.com",
-    "DOMAIN-SUFFIX,dnscheck.tools",
-    "DOMAIN-SUFFIX,whoer.net",
-    "DOMAIN-SUFFIX,ip8.com",
-    "DOMAIN-SUFFIX,scamalytics.com",
-    "DOMAIN-SUFFIX,ping0.cc",
-    "DOMAIN-SUFFIX,ipcheck.ing",
-    "DOMAIN-SUFFIX,ip.sb",
-    "DOMAIN-SUFFIX,ipinfo.io",
-    "DOMAIN-SUFFIX,ipapi.co",
-    "DOMAIN-SUFFIX,ip-api.com",
-    "DOMAIN-SUFFIX,ipdata.co",
-    "DOMAIN-SUFFIX,ipwhois.app",
-    "DOMAIN-SUFFIX,ifconfig.me",
-    "DOMAIN-SUFFIX,icanhazip.com",
-    "DOMAIN-SUFFIX,ipify.org",
-    "DOMAIN-SUFFIX,ident.me",
-    "DOMAIN,checkip.amazonaws.com",
     "DOMAIN-SUFFIX,skk.moe",
-    "DOMAIN-SUFFIX,bgp.he.net",
-    "DOMAIN-SUFFIX,bgp.tools",
     "DOMAIN-SUFFIX,ping.pe",
     "RULE-SET,IP归属地检测"
   ]);
 
   rules.push(
-    "RULE-SET,微软国内CDN,🎯 全球直连",
     "RULE-SET,Sukka直连规则,🎯 全球直连",
+    "OR,((DOMAIN-KEYWORD,cnki.net),(DOMAIN-KEYWORD,deepdyve),(DOMAIN-KEYWORD,els-cdn),(DOMAIN-KEYWORD,elsevier),(DOMAIN-KEYWORD,pkulaw),(DOMAIN-KEYWORD,readcube),(DOMAIN-KEYWORD,sciencedirect),(DOMAIN-KEYWORD,wanfangdata),(DOMAIN-KEYWORD,westlawchina)),🎯 全球直连",
     "RULE-SET,国外流媒体合集,📺 国外媒体",
-    "RULE-SET,AI语音IP段,🤖 AI服务,no-resolve",
     "RULE-SET,TelegramIP段,💬 即时通讯,no-resolve",
     "RULE-SET,谷歌服务IP段,🔍 谷歌服务,no-resolve",
     "RULE-SET,中国大陆IP段,🎯 全球直连,no-resolve",
+    "RULE-SET,AI语音IP段,🤖 AI服务,no-resolve",
     "MATCH,🐟 漏网之鱼"
   );
 

@@ -2,6 +2,18 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 100% 二进制 `.mrs` 编译、24 小时防旁路加固、Gemini 修复与云端自主更新
+
+- **修复 Gemini 误判 `HKG` 问题与优化非港 AI 稳态默认策略**：
+  - 实测定位部分台湾跨境节点会被 Cloudflare 识别为 `TW` 但被 Google 地理库判为 `HKG` 导致 Gemini 解锁失败；将 `🌐 非港稳态` 与 `🌐 非港容灾` 优先级调整为 **`🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动` → `🇹🇼 台湾自动`**，并将 `🤖 AI服务` 与 `AI国际域名`/`苹果智能AI` DNS 出站默认指向 **`🌐 非港稳态`**，确保 Gemini (`SGP`)、Claude (`SG`)、ChatGPT (`SG`) 24 小时稳定解锁且不因延迟抖动频繁切 IP（同步更新 [`override.js`](./override.js)）。
+
+- **全量规则集 100% 二进制 `.mrs` 化（`36 / 36 = 100%` `.mrs`，免加载 `ASN.mmdb`）**：
+  - 同步上游 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 最新编译体系并针对 Windows 桌面端适配，新增 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py)，将上游 HTTPDNS / PCDN / 遥测 / Sukka 直连 / AI 语音 IP 规则去重编译为 `mrs/` 下 `6` 枚二进制 `MRSv1` 文件（`43,100 B` 缩减至 `5,578 B`，`-87.1%`），并移除已被 `微软服务域名`（`microsoft.mrs`）100% 覆盖的 `微软国内CDN` 与已被 Anthropic CIDR 覆盖的 `IP-ASN,399358`，彻底消除运行时 `ASN.mmdb` 与 `Country.mmdb` 加载；所有 `36` 项规则集错峰间隔严格 `>= 28800s`（8 小时）。
+- **24 小时防旁路与系统通道加固（Windows Mihomo 无损适配）**：
+  - Stage 2 新增 Apple FaceTime / Game Center STUN 豁免（`AND,((NETWORK,UDP),(DST-PORT,3478-3479),(IP-CIDR,17.0.0.0/8,no-resolve))`）；Stage 3 接入 `HTTPDNS拦截`、`HTTPDNS拦截IP`、`PCDN拦截`、`遥测丢弃` 及 `DOMAIN-SUFFIX` 门控 `DOMAIN-WILDCARD` 规则（同时保留未被上游收录的 `edge.mountaintoys.cn` 并移除 Stash 专属 `,no-track`）；Stage 4 并入第三方 DoT/DoQ `853` 端口阻断；`hosts` 补齐 `dns.pub`；`fake-ip-filter`、`nameserver-policy` 与 Stage 5 同步补齐 Apple 推送（`+.push.apple.com`）、OTA、时间同步、VoWiFi 及招行/迅雷等高频例外；清理 `49` 条已被前置 `.mrs` 100% 覆盖的重复内联域名，并在 Stage 7 收口 Sukka 9 条学术关键词至单一 `OR` 门控规则，同步更新 [`override.js`](./override.js) 保持 100% 深度等价。
+- **GitHub Actions 云端无人值守自主更新闭环**：
+  - 新增 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周定时重编 `mrs/*.mrs`，在推送前执行 `override.js` 等价与最新 Mihomo `-t` 校验后自动推送 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日比对 [`.github/upstream-sync.json`](./.github/upstream-sync.json) 与上游 `zhouxingxing.yaml` 最新提交，发现上游结构更新即自动生成/更新追踪 Issue），并强化 [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) 的本地 `.mrs` 校验与错峰间距断言。
+
 ## [2026-12-27] 体积、运行内存、加载速度与 24 小时稳态无损优化
 
 - **重构 [`override.js`](./override.js)（体积 ↓ ~48%，消除运行时 `JSON.stringify`/`JSON.parse` 深拷贝）**：提取 DoH 列表、规则源前缀、策略组排序与正则常量为共享配置与纯工厂函数，按需直接构建独立配置对象并移除 8 次 `JSON.parse(JSON.stringify(...))` 序列化克隆；文件体积由 `60,044` 字节（`1,664` 行）精简至 `31,172` 字节（`807` 行），同时保持每次调用返回互不污染的独立对象且与主配置 YAML 100% 深拷贝等价。

@@ -1,0 +1,106 @@
+name: Update Binary MRS Rulesets
+
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  update-mrs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python & Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install build & validation dependencies
+        run: pip install --no-cache-dir pyyaml zstandard
+
+      - name: Rebuild binary MRS rulesets
+        run: python scripts/build_mrs_rulesets.py --summary-file /tmp/mrs_summary.md --residual-flag /tmp/mrs_residuals.txt
+
+      - name: Validate updated MRS & config before push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - << 'PY'
+          import json, pathlib, subprocess, urllib.request, gzip, shutil, os, stat, yaml
+          import sys
+          sys.path.insert(0, "scripts")
+          from build_mrs_rulesets import decode_mrs_summary
+
+          for p in sorted(pathlib.Path("mrs").glob("*.mrs")):
+              meta = decode_mrs_summary(p.read_bytes())
+              print("Verified", p.name, meta)
+
+          req = urllib.request.Request(
+              "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
+              headers={"Accept": "application/vnd.github+json", "User-Agent": "ci-validator"}
+          )
+          data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+          asset = next(
+              a for a in data["assets"]
+              if a["name"].startswith("mihomo-linux-amd64-")
+              and a["name"].endswith(".gz")
+              and "compatible" not in a["name"]
+              and "v2" not in a["name"]
+              and "v3" not in a["name"]
+              and "go" not in a["name"]
+          )
+          urllib.request.urlretrieve(asset["browser_download_url"], "/tmp/mihomo.gz")
+          with gzip.open("/tmp/mihomo.gz", "rb") as fin, open("/tmp/mihomo", "wb") as fout:
+              shutil.copyfileobj(fin, fout)
+          os.chmod("/tmp/mihomo", os.stat("/tmp/mihomo").st_mode | stat.S_IEXEC)
+
+          main_cfg = yaml.safe_load(open("Windows-Clash-Verge.yaml", encoding="utf-8"))
+          js_res = subprocess.check_output(
+              ["node", "-e", 'const fn = require("./override.js"); console.log(JSON.stringify(fn({})));'],
+              text=True,
+          )
+          override_cfg = json.loads(js_res)
+          for k in main_cfg:
+              if k != "proxies":
+                  assert override_cfg[k] == main_cfg[k], f"Mismatch: {k}"
+          with open("/tmp/override_out.yaml", "w", encoding="utf-8") as f:
+              yaml.safe_dump(override_cfg, f, allow_unicode=True, sort_keys=False)
+          PY
+          mkdir -p /tmp/mihomo_home
+          /tmp/mihomo -d /tmp/mihomo_home -t -f Windows-Clash-Verge.yaml
+          /tmp/mihomo -d /tmp/mihomo_home -t -f /tmp/override_out.yaml
+
+      - name: Commit and push updated MRS files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain mrs/)" ]; then
+            git add mrs/*.mrs
+            git commit -m "chore(mrs): sync and recompile binary .mrs rulesets"
+            git push
+          else
+            echo "No MRS changes detected."
+          fi
+
+      - name: Publish summary & warn on new upstream non-MRS rules
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat /tmp/mrs_summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(cat /tmp/mrs_residuals.txt)" != "OK" ]; then
+            echo "::warning::New upstream non-MRS rules detected; update Windows-Clash-Verge.yaml & override.js inline gates."
+            cat /tmp/mrs_residuals.txt
+            gh issue create --title "[MRS Residuals] 上游规则集新增非 MRS 门控规则" --body-file /tmp/mrs_residuals.txt || true
+            exit 1
+          fi
