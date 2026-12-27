@@ -35,12 +35,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - << 'PY'
-          import json, urllib.request, gzip, shutil, os, stat
-          req = urllib.request.Request(
-              "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
-              headers={"Accept": "application/vnd.github+json", "User-Agent": "ci-validator"}
-          )
-          data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+          import gzip, json, os, shutil, stat, time, urllib.request
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "ci-validator"}
+          if os.environ.get("GH_TOKEN"):
+              headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
+          data = None
+          for attempt in range(4):
+              try:
+                  req = urllib.request.Request(
+                      "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
+                      headers=headers,
+                  )
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      data = json.loads(resp.read())
+                  break
+              except Exception:
+                  if attempt == 3:
+                      raise
+                  time.sleep((2 ** attempt) * 2)
           asset = next(
               a for a in data["assets"]
               if a["name"].startswith("mihomo-linux-amd64-")
@@ -51,7 +63,16 @@ jobs:
               and "go" not in a["name"]
           )
           print("Downloading", asset["name"])
-          urllib.request.urlretrieve(asset["browser_download_url"], "/tmp/mihomo.gz")
+          for attempt in range(4):
+              try:
+                  dl_req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "ci-validator"})
+                  with urllib.request.urlopen(dl_req, timeout=60) as r, open("/tmp/mihomo.gz", "wb") as f:
+                      shutil.copyfileobj(r, f)
+                  break
+              except Exception:
+                  if attempt == 3:
+                      raise
+                  time.sleep((2 ** attempt) * 2)
           with gzip.open("/tmp/mihomo.gz", "rb") as fin, open("/tmp/mihomo", "wb") as fout:
               shutil.copyfileobj(fin, fout)
           os.chmod("/tmp/mihomo", os.stat("/tmp/mihomo").st_mode | stat.S_IEXEC)

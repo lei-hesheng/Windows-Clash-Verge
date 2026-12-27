@@ -29,11 +29,15 @@ jobs:
           upstream_file = state["upstream_file"]
           synced_sha = state["synced_commit"]
 
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "upstream-sync-checker"}
+          if os.environ.get("GH_TOKEN"):
+              headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
           req = urllib.request.Request(
               f"https://api.github.com/repos/{upstream_repo}/commits?per_page=10&path={upstream_file}",
-              headers={"Accept": "application/vnd.github+json", "User-Agent": "upstream-sync-checker"}
+              headers=headers,
           )
-          commits = json.loads(urllib.request.urlopen(req, timeout=25).read())
+          with urllib.request.urlopen(req, timeout=25) as resp:
+              commits = json.loads(resp.read())
           latest_sha = commits[0]["sha"]
 
           if latest_sha == synced_sha:
