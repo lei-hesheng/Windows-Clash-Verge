@@ -67,14 +67,13 @@ flowchart TD
 ```text
 Windows-Clash-Verge/
 ├── Windows-Clash-Verge.yaml           # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── override.js                        # Clash Verge Rev 原订阅保留流量条扩展脚本（与主配置 100% 同步）
 ├── mrs/                               # 自动编译去重的 6 枚二进制 .mrs（HTTPDNS / PCDN / 遥测 / Sukka / AI语音IP）
 ├── scripts/
 │   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本
 ├── .github/
 │   ├── upstream-sync.json             # 上游 lei-hesheng/zhouxingxing 已同步 commit 基线记录
 │   └── workflows/
-│       ├── validate.yml               # 自动校验 Mihomo 语法、override.js 等价性与 36 项规则/图标存活
+│       ├── validate.yml               # 自动校验 Mihomo 语法与 36 项规则/图标存活
 │       ├── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
 │       └── sync-upstream.yml          # 每日自动巡检上游 zhouxingxing 更新并创建追踪 Issue
 ├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
@@ -166,15 +165,7 @@ proxies:
 
 > 节点名包含 `香港/HK`、`新加坡/SG`、`日本/JP`、`台湾/TW`、`美国/US` 会自动归入对应地区组与全量组；其余地区或自定义名称会归入 `🌍 其它节点` 与 `📡 全部节点`。日常手动切换只需在顶层 **`🚀 节点选择`** 中选择即可全局跟随。
 
-### 方式三：直接保留原机场订阅 + 挂载扩展脚本 `override.js`（无需改动订阅链接）
-
-如果你不希望新建主配置 + Merge 覆写，只想**直接订阅机场原本链接**（在 Clash Verge Rev 订阅主卡片原生展示流量进度条与到期时间），可使用仓库内置的 [`override.js`](./override.js)：
-
-1. 在 **Clash Verge Rev** 中正常导入你的机场原始订阅。
-2. 下载或复制仓库 [`override.js`](./override.js)（Raw 地址：`https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/override.js`），在客户端 **订阅（Profiles）** → 右键机场订阅 → **编辑扩展脚本（Script）**（或作为全局扩展脚本）保存并启用。
-3. 脚本会原样保留订阅内的节点、`proxy-providers` 流量信息及 `lazy: false` 24 小时探活，并将全套防 DNS 泄露、NTP 时钟、TUN、Sniffer、36 项 `.mrs` 规则与 24 个策略组一键注入生效（由 GitHub Actions 自动校验与主配置 YAML 100% 等价）。
-
-### 方式四：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
+### 方式三：本地修改启用内置 `proxy-providers`（本地文件 / 远程订阅）
 
 若希望把节点单独存放在一个本地 YAML 文件中（例如 `providers/nodes.yaml`），可取消 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 `# proxy-providers:` 段落的注释：
 
@@ -296,7 +287,7 @@ proxies:
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一与内存优化**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标统一优化为 **`256×256` 无损 2×2 面积积分（BOX）RGBA** 圆角卡片 PNG（既避免 Sinc 振铃与 PNG8 渐变色带，又将客户端 WebView2 解码位图/显存占用从 `24.00 MiB` 降至 **`6.00 MiB`（`-75.0%`）**、磁盘缓存体积从 `564,734 B` 降至 **`273,881 B`（`-51.5%`）**；采用 `*-256.png` 文件名彻底绕过 Clash Verge 仅按末段文件名命中的本地旧缓存并清理旧版图标）。
 7. **100% 二进制 `.mrs` 编译与免 `Country.mmdb` / `ASN.mmdb` 加载**：通过 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 将全部上游 `classical` 规则集去重编译为 `mrs/*.mrs`（`43,100 B` → `5,578 B`，`-87.1%`），并移除已被 Stage 6 Anthropic CIDR（`160.79.104.0/21` 与 `2607:6bc0::/32`）覆盖的 `IP-ASN,399358` 以及被 `microsoft.mrs` 100% 覆盖的 `微软国内CDN`；全配置实现 **`36/36 = 100%` 二进制 `.mrs`**，彻底摆脱运行时加载 `Country.mmdb` 与 `ASN.mmdb`，并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
-8. **24 小时抗泄露加固与云端自主更新闭环**：吸收上游 `24h` 加固补丁（HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`），并保留 Windows 专属增强（`🛡️ 稳态容灾`/`🌐 非港稳态`、Stage 6 PayPal/Stripe/Wise/arXiv 直达、模块化无深拷贝 [`override.js`](./override.js)）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周重编 `.mrs` 并过 `mihomo -t` 后直推 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日自动巡检上游 `zhouxingxing` 更新并开 Issue 追踪），实现规则与配置的无人值守自主同步。
+8. **24 小时抗泄露加固与云端自主更新闭环**：吸收上游 `24h` 加固补丁（HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`），并保留 Windows 专属增强（`🛡️ 稳态容灾`/`🌐 非港稳态`与 Stage 6 PayPal/Stripe/Wise/arXiv 直达）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周重编 `.mrs` 并过 `mihomo -t` 后直推 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日自动巡检上游 `zhouxingxing` 更新并开 Issue 追踪），实现规则与配置的无人值守自主同步。
 
 ---
 

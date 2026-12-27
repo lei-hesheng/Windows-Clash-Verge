@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   validate-config:
-    name: Validate YAML, override.js & Mihomo Core Check
+    name: Validate YAML & Mihomo Core Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,11 +26,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
 
       - name: Install PyYAML
         run: pip install --no-cache-dir pyyaml
@@ -63,10 +58,10 @@ jobs:
           PY
           /tmp/mihomo -v
 
-      - name: Static checks, override.js parity & comment hygiene
+      - name: Static YAML checks & comment hygiene
         run: |
           python - << 'PY'
-          import json, subprocess, yaml
+          import yaml
 
           raw = open("Windows-Clash-Verge.yaml", encoding="utf-8").read()
           lines = raw.splitlines()
@@ -89,32 +84,13 @@ jobs:
           intervals = sorted(rp["interval"] for rp in main_cfg["rule-providers"].values())
           assert all(intervals[i] - intervals[i - 1] >= 28800 for i in range(1, len(intervals))), "Intervals too close"
 
-          js_res = subprocess.check_output(
-              [
-                  "node",
-                  "-e",
-                  'const fn = require("./override.js"); const out1 = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); out1.dns["nameserver-policy"]["+.cn"].push("mutated"); out1["proxy-groups"][0].proxies.push("mutated"); out1.rules.push("MATCH,REJECT"); const out2 = fn({ proxies: [{ name: "🇭🇰 Test", type: "ss", server: "1.2.3.4", port: 443, cipher: "aes-256-gcm", password: "pw" }] }); console.log(JSON.stringify(out2));',
-              ],
-              text=True,
-          )
-          override_cfg = json.loads(js_res)
-          for k in main_cfg:
-              if k == "proxies":
-                  continue
-              assert k in override_cfg, f"Missing key in override.js: {k}"
-              assert override_cfg[k] == main_cfg[k], f"Mismatch in override.js for key: {k}"
-
-          with open("/tmp/override_out.yaml", "w", encoding="utf-8") as f:
-              yaml.safe_dump(override_cfg, f, allow_unicode=True, sort_keys=False)
-
-          print("Static hygiene & override.js parity checks passed cleanly.")
+          print("Static hygiene checks passed cleanly.")
           PY
 
-      - name: Run Mihomo -t on Windows-Clash-Verge.yaml & override.js output
+      - name: Run Mihomo -t on Windows-Clash-Verge.yaml
         run: |
           mkdir -p /tmp/mihomo_home
           /tmp/mihomo -d /tmp/mihomo_home -t -f Windows-Clash-Verge.yaml
-          /tmp/mihomo -d /tmp/mihomo_home -t -f /tmp/override_out.yaml
 
   check-upstream-urls:
     name: Verify Upstream Ruleset, Geo & Icon URLs

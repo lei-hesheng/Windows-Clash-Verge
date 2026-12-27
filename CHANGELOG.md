@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 移除不再使用的 `override.js` 扩展脚本并精简 CI 流程
+
+- **删除 `override.js`**：鉴于实际使用采用「远程主配置 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) + 本地 Merge 覆写」方案（无需在客户端挂载 JS 扩展脚本），移除冗余的 `override.js` 以降低后续配置维护与上游同步成本。
+- **同步精简 CI 与文档**：清理 [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) 与 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml) 中的 Node.js / `override.js` 等价性校验步骤，并同步更新 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)、[`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 与 [`README.md`](./README.md) 中的相关说明。
+
 ## [2026-12-27] 策略组图标无损清晰度与运行内存深度优化（`-75%` 位图内存）
 
 - **24 枚策略组图标无损面积积分优化（`512×512` → `256×256` `*-256.png`）**：

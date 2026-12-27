@@ -16,15 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python & Node.js
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
 
       - name: Install build & validation dependencies
         run: pip install --no-cache-dir pyyaml zstandard
@@ -37,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - << 'PY'
-          import json, pathlib, subprocess, urllib.request, gzip, shutil, os, stat, yaml
+          import json, pathlib, urllib.request, gzip, shutil, os, stat, yaml
           import sys
           sys.path.insert(0, "scripts")
           from build_mrs_rulesets import decode_mrs_summary
@@ -65,21 +60,10 @@ jobs:
               shutil.copyfileobj(fin, fout)
           os.chmod("/tmp/mihomo", os.stat("/tmp/mihomo").st_mode | stat.S_IEXEC)
 
-          main_cfg = yaml.safe_load(open("Windows-Clash-Verge.yaml", encoding="utf-8"))
-          js_res = subprocess.check_output(
-              ["node", "-e", 'const fn = require("./override.js"); console.log(JSON.stringify(fn({})));'],
-              text=True,
-          )
-          override_cfg = json.loads(js_res)
-          for k in main_cfg:
-              if k != "proxies":
-                  assert override_cfg[k] == main_cfg[k], f"Mismatch: {k}"
-          with open("/tmp/override_out.yaml", "w", encoding="utf-8") as f:
-              yaml.safe_dump(override_cfg, f, allow_unicode=True, sort_keys=False)
+          yaml.safe_load(open("Windows-Clash-Verge.yaml", encoding="utf-8"))
           PY
           mkdir -p /tmp/mihomo_home
           /tmp/mihomo -d /tmp/mihomo_home -t -f Windows-Clash-Verge.yaml
-          /tmp/mihomo -d /tmp/mihomo_home -t -f /tmp/override_out.yaml
 
       - name: Commit and push updated MRS files
         run: |
@@ -99,7 +83,7 @@ jobs:
         run: |
           cat /tmp/mrs_summary.md >> "$GITHUB_STEP_SUMMARY"
           if [ "$(cat /tmp/mrs_residuals.txt)" != "OK" ]; then
-            echo "::warning::New upstream non-MRS rules detected; update Windows-Clash-Verge.yaml & override.js inline gates."
+            echo "::warning::New upstream non-MRS rules detected; update Windows-Clash-Verge.yaml inline gates."
             cat /tmp/mrs_residuals.txt
             gh issue create --title "[MRS Residuals] 上游规则集新增非 MRS 门控规则" --body-file /tmp/mrs_residuals.txt || true
             exit 1

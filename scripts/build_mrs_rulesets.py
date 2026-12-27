@@ -414,7 +414,7 @@ def build_all(
     if new_residuals:
         summary_lines.append("")
         summary_lines.append("> [!WARNING]")
-        summary_lines.append("> Upstream added new non-MRS rules requiring inline review in `Windows-Clash-Verge.yaml` & `override.js`:")
+        summary_lines.append("> Upstream added new non-MRS rules requiring inline review in `Windows-Clash-Verge.yaml`:")
         for item in new_residuals:
             summary_lines.append(f"> - {item}")
             print(f"WARNING new residual: {item}", file=sys.stderr)

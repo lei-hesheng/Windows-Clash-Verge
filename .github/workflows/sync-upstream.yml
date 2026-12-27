@@ -55,7 +55,7 @@ jobs:
               *pending,
               "",
               f"- 对比差异：https://github.com/{upstream_repo}/compare/{synced_sha[:10]}...{latest_sha[:10]}",
-              "- 注意：因上游面向 iOS Stash（含 `no-track` / `PROTOCOL,STUN` 等专属语法），请经 Mihomo 兼容性核查后再同步到 `Windows-Clash-Verge.yaml` 与 `override.js`，并更新 `.github/upstream-sync.json`。",
+              "- 注意：因上游面向 iOS Stash（含 `no-track` / `PROTOCOL,STUN` 等专属语法），请经 Mihomo 兼容性核查后再同步到 `Windows-Clash-Verge.yaml`，并更新 `.github/upstream-sync.json`。",
           ])
 
           title = "[Upstream Sync] 上游 zhouxingxing 配置有新更新"
