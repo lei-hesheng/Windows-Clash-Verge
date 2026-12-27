@@ -2,6 +2,12 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] DNS 分流按业务跟随对应策略组所选节点出站
+
+- **海外 DoH 解析全量按业务跟随策略组节点（严格对齐分流优先级，消除跨区串线）**：
+  - 在 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) `dns.nameserver-policy` 中，按 Stage 2/5/6 分流优先级重排策略顺序并将全部内联 AI 域名（`+.ai.com`、`cloud.zed.dev`、Google Cloud Code / Jetski AI 域、ChatGPT 语音域、`+.copilot.microsoft.com`）及 `苹果智能AI`、`AI国际域名` 置于 `GitHub服务`、`+.gstatic.com`、`谷歌服务域名` 与 `常见代理域名` 之前，确保 Gemini / AI Studio / Gemini 静态资源 / Copilot 等全部严格从 `#🤖 AI服务` 当前所选节点出站（避免被谷歌/通用规则集截胡导致 DNS 与节点跨区）；
+  - 同步将 `YouTube服务`（含与谷歌重合的 173 项域名）置于 `谷歌服务域名` 之前，将内联海外流媒体（Netflix / Disney+ / Spotify / Prime Video / HBO / 巴哈姆特）置于 `常见代理域名` 之前，确保所有业务 DNS 出口与其选中节点区域 100% 一致；同步更新 [`README.md`](./README.md) 说明。
+
 ## [2026-12-27] 移除不再使用的 `override.js` 扩展脚本并精简 CI 流程
 
 - **删除 `override.js`**：鉴于实际使用采用「远程主配置 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) + 本地 Merge 覆写」方案（无需在客户端挂载 JS 扩展脚本），移除冗余的 `override.js` 以降低后续配置维护与上游同步成本。

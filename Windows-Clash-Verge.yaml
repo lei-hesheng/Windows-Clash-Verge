@@ -158,7 +158,7 @@ dns:
     - https://1.12.12.12/dns-query
 
   # [子块 08.2] 代理节点域名专用 DNS：显式直连大陆加密 DoH，防止启动死锁与明文探测
-  # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
+  # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 节点选择 / 各业务策略组 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
 
   proxy-server-nameserver:
     - 'https://223.5.5.5/dns-query#DIRECT'
@@ -258,7 +258,7 @@ dns:
     - 'host.docker.internal'
 
   # [子块 08.6] 精准 DNS 分流策略（nameserver-policy）
-  # 重要提示：列表中的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 / #🌐 非港稳态 是 Mihomo 指定的 DNS 出站路由标签（代码本身），不是注释
+  # 重要提示：列表中的 #DIRECT / 各业务策略组（#🤖 AI服务、#🎵 TikTok、#🔍 谷歌服务、#▶️ YouTube、#💬 即时通讯、#📸 社交媒体、#🐱 GitHub、#📺 国外媒体、#🏎️ 测速工具、#🚀 节点选择）是 Mihomo 指定的 DNS 出站路由标签，海外解析自动跟随对应策略组当前选中节点
 
   nameserver-policy:
 
@@ -274,23 +274,74 @@ dns:
     '+.in-addr.arpa': system
     '+.ip6.arpa': system
 
-    # 2. 高优先级境外服务例外（置于 .cn 与国内规则集之前，强制走 Google / Cloudflare 加密 DoH）
+    # 2. 高优先级境外服务例外（严格对齐 Stage 2/5/6 分流优先级并置于 .cn 与国内规则集之前，防止谷歌/常见代理集合抢先截胡 AI、YouTube 与流媒体解析）
 
-    'services.googleapis.cn': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.googleapis.cn': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.gstatic.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'tv.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.ai.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'cloud.zed.dev': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'daily-cloudcode-pa.sandbox.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'autopush-cloudcode-pa.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'sandbox-cloudcode-pa.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    '+.jetski-webchannel.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    '+.voice.chatgpt.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    '+.chatgpt.livekit.cloud': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    '+.chatgpt.turn.livekit.cloud': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    '+.copilot.microsoft.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'rule-set:海外即时通讯': ['https://8.8.8.8/dns-query#💬 即时通讯', 'https://1.1.1.1/dns-query#💬 即时通讯']
+    'rule-set:海外社交媒体': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    'rule-set:GitHub服务': ['https://8.8.8.8/dns-query#🐱 GitHub', 'https://1.1.1.1/dns-query#🐱 GitHub']
+    'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🎵 TikTok', 'https://1.1.1.1/dns-query#🎵 TikTok']
+    'rule-set:YouTube服务': ['https://8.8.8.8/dns-query#▶️ YouTube', 'https://1.1.1.1/dns-query#▶️ YouTube']
+    'tv.apple.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    'rule-set:AppleTV流媒体': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.disneyplus.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.hulu.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.huluim.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.fxnetworks.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.hbo.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.hbomax.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.max.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.primevideo.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.amazonvideo.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.spotify.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.netflix.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.netflix.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.nflxext.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.nflximg.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.nflximg.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.nflxso.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.nflxvideo.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.bahamut.com.tw': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.bahamut.akamaized.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.gamer.com.tw': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    'gamer-cds.cdn.hinet.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    'gamer2-cds.cdn.hinet.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    'services.googleapis.cn': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
+    '+.googleapis.cn': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
+    '+.gstatic.com': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
+    '+.xn--ngstr-lra8j.com': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
+    'rule-set:谷歌服务域名': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
+    '+.speedtest.net': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
+    '+.ooklaserver.net': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
+    'speed.cloudflare.com': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
+    '+.fast.com': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
+    'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
     'guzzoni.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.smoot.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.siri.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'apple-relay.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.copilot.microsoft.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'www.bing.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:AppleTV流媒体': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🌐 非港稳态', 'https://1.1.1.1/dns-query#🌐 非港稳态']
-    'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🌐 非港稳态', 'https://1.1.1.1/dns-query#🌐 非港稳态']
-    'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🌐 非港容灾', 'https://1.1.1.1/dns-query#🌐 非港容灾']
-    'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'steamcommunity.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.paypal.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.paypalobjects.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.stripe.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.stripe.network': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.wise.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.transferwise.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.arxiv.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.tailscale.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.ts.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.browserleaks.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.browserleaks.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.ipleak.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
@@ -303,10 +354,8 @@ dns:
     '+.ipcheck.ing': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.ip.sb': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.skk.moe': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.speedtest.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ooklaserver.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'speed.cloudflare.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.fast.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    '+.ping.pe': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
 
     # 3. 中国大陆域名、系统探活与国内直连 CDN（直连中国大陆加密 DoH，不外泄国内查询）
 
@@ -356,10 +405,10 @@ dns:
     'rule-set:微软中国服务': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     'rule-set:中国大陆域名': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
 
-    # 4. 海外 IP 检测与测速规则集（置于中国大陆域名之后，避免误伤 ip138/cip.cc；已剔除混合宽泛规则集）
+    # 4. 海外 IP 检测与混合流媒体规则集（置于中国大陆域名之后，避免混合规则集误伤国内域）
 
     'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'rule-set:国外流媒体合集': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
 
 # 【模块 09】远程规则集定义（rule-providers，共 36 项：100% 二进制 .mrs）
 # 说明：
