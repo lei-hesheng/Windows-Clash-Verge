@@ -2,6 +2,9 @@
 # Adapted for Windows Clash Verge Rev (Mihomo / Clash.Meta)
 # Source: https://raw.githubusercontent.com/lei-hesheng/zhouxingxing/main/zhouxingxing.yaml
 
+# 【模块 01】全局运行基础参数与 24 小时保活设置
+# 说明：启用并发建连、统一延迟测算与严格进程匹配，并防止长时间空闲触发 NAT 断连。
+
 mode: rule
 log-level: warning
 allow-lan: false
@@ -13,9 +16,15 @@ keep-alive-idle: 120
 keep-alive-interval: 30
 disable-keep-alive: false
 
+# 【模块 02】客户端状态持久化
+# 说明：保存手动选择的策略组节点及 Fake-IP 映射缓存，重启软件不丢失切换状态。
+
 profile:
   store-selected: true
   store-fake-ip: true
+
+# 【模块 03】Geo 数据库自动更新配置（每周自动同步）
+# 说明：配置已通过 .mrs 优化免除 Country.mmdb 依赖，此处主要为 ASN 等保留数据库提供更新源。
 
 geo-auto-update: true
 geo-update-interval: 168
@@ -24,6 +33,9 @@ geox-url:
   mmdb: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb
   asn: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb
   geo-site: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
+
+# 【模块 04】静态 Hosts 固定与域名重写
+# 说明：上半部分固定四大 DoH 服务器真实 IP 防止自举泄露；底部迁移自原 Stash proxy-hosts 重写。
 
 hosts:
   dns.alidns.com:
@@ -38,10 +50,14 @@ hosts:
   cloudflare-dns.com:
     - 1.1.1.1
     - 1.0.0.1
+
   # 迁移自原 Stash proxy-hosts，由 Mihomo hosts + use-hosts 接管域名重写
   services.googleapis.cn: services.googleapis.com
 
-# TUN 虚拟网卡 DNS 防泄露与严格路由默认参数（注：若 Clash Verge Rev UI 开启对应设置，UI 开关优先级更高，请同步在 UI 开启「严格路由」并关闭「IPv6」）
+# 【模块 05】TUN 虚拟网卡设置（防 DNS 泄露与严格路由）
+# 提醒：若 Clash Verge Rev 客户端 UI 开启了对应设置，UI 优先级更高；
+#       请务必在 UI「设置 -> TUN 模式」开启「严格路由」并在「Clash 设置」关闭「IPv6」。
+
 tun:
   enable: true
   stack: mixed
@@ -52,7 +68,11 @@ tun:
     - any:53
     - tcp://any:53
 
-# 流量嗅探：复刻 Stash 默认域名嗅探能力并针对 Windows 桌面 TUN 优化
+# 【模块 06】流量域名嗅探（Sniffer）
+# 说明：
+#   - 复刻 Stash 默认嗅探能力，全局关闭目标覆盖（override-destination: false），仅放行 HTTP 80 端口重写；
+#   - force-domain 强制纠正国际流媒体域名；skip-domain 跳过米家/微信/QQ/远程桌面，保障稳定性。
+
 sniffer:
   enable: true
   force-dns-mapping: true
@@ -84,6 +104,12 @@ sniffer:
     - '+.qpic.cn'
     - '+.qq.com'
 
+# 【模块 07】DNS 防泄露与分流解析引擎
+# 说明：
+#   - 启用 Fake-IP + ARC 缓存，关闭 IPv6，严格按分流规则调度 DNS 出站（respect-rules: true）；
+#   - 官方建议开启 respect-rules 时勿开 prefer-h3，避免 DoH HTTP/3 回退异常或泄露；
+#   - 国内域名仅走大陆加密 DoH，境外域名走经代理隧道加密的 Google / Cloudflare DoH。
+
 dns:
   enable: true
   listen: 127.0.0.1:1053
@@ -91,40 +117,47 @@ dns:
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter-mode: blacklist
   ipv6: false
-  prefer-h3: false             # 官方建议 respect-rules: true 时勿开 prefer-h3，防止 DoH HTTP/3 回退异常或泄露
-  respect-rules: true          # 对应原 Stash follow-rule: true，使 DNS 查询严格遵守 rules 分流规则
+  prefer-h3: false
+  respect-rules: true
   use-hosts: true
   use-system-hosts: true
   cache-algorithm: arc
 
-  # 1. 引导 DNS（Bootstrap）：纯 IP 加密 DoT/DoH，彻底消除明文 UDP/53 查询
+  # [子块 07.1] 引导 DNS（Bootstrap）：纯 IP 加密 DoT/DoH，彻底消除明文 UDP/53 查询
+
   default-nameserver:
     - tls://223.5.5.5
     - tls://1.12.12.12
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
 
-  # 2. 代理节点域名专用 DNS：显式直连中国大陆加密 DoH，防止 respect-rules 启动死锁与明文探测
-  proxy-server-nameserver:
-    - https://223.5.5.5/dns-query#DIRECT
-    - https://1.12.12.12/dns-query#DIRECT
-    - https://dns.alidns.com/dns-query#DIRECT
-    - https://doh.pub/dns-query#DIRECT
+  # [子块 07.2] 代理节点域名专用 DNS：显式直连大陆加密 DoH，防止启动死锁与明文探测
+  # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
 
-  # 3. DIRECT 出站重解析 DNS：直连域名走中国大陆加密 DoH 获取最优本地 CDN
+  proxy-server-nameserver:
+    - 'https://223.5.5.5/dns-query#DIRECT'
+    - 'https://1.12.12.12/dns-query#DIRECT'
+    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
+
+  # [子块 07.3] DIRECT 出站重解析 DNS：直连域名走大陆加密 DoH 获取最优本地 CDN
+
   direct-nameserver:
-    - https://223.5.5.5/dns-query#DIRECT
-    - https://1.12.12.12/dns-query#DIRECT
-    - https://dns.alidns.com/dns-query#DIRECT
-    - https://doh.pub/dns-query#DIRECT
+    - 'https://223.5.5.5/dns-query#DIRECT'
+    - 'https://1.12.12.12/dns-query#DIRECT'
+    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
   direct-nameserver-follow-policy: true
 
-  # 4. 默认/境外通用 DNS：仅走 Google / Cloudflare 加密 DoH 并显式绑定主策略总控（#🚀 节点选择，默认自动容灾且跟随手动切换）
+  # [子块 07.4] 默认 / 境外通用 DNS：绑定主策略总控（#🚀 节点选择），随策略自动或手动切换
+
   nameserver:
-    - https://8.8.8.8/dns-query#🚀 节点选择
-    - https://1.1.1.1/dns-query#🚀 节点选择
-    - https://dns.google/dns-query#🚀 节点选择
-    - https://cloudflare-dns.com/dns-query#🚀 节点选择
+    - 'https://8.8.8.8/dns-query#🚀 节点选择'
+    - 'https://1.1.1.1/dns-query#🚀 节点选择'
+    - 'https://dns.google/dns-query#🚀 节点选择'
+    - 'https://cloudflare-dns.com/dns-query#🚀 节点选择'
+
+  # [子块 07.5] Fake-IP 过滤黑名单：内网、系统校时、网游联机、远程软件等直接返回真实 IP
 
   fake-ip-filter:
     - '*.lan'
@@ -169,7 +202,9 @@ dns:
     - '+.ug.link'
     - '+.ugnas.com'
     - '+.plex.direct'
+
     # Windows 桌面端补充（系统校时、反向解析、企微、Steam 下载、WSL2/Docker）
+
     - '+.in-addr.arpa'
     - '+.ip6.arpa'
     - 'time.windows.com'
@@ -182,8 +217,13 @@ dns:
     - '*.mshome.net'
     - 'host.docker.internal'
 
+  # [子块 07.6] 精准 DNS 分流策略（nameserver-policy）
+  # 重要提示：列表中的 #DIRECT / #🚀 节点选择 / #🌐 非港容灾 是 Mihomo 指定的 DNS 出站路由标签（代码本身），不是注释
+
   nameserver-policy:
+
     # 1. 局域网、私有地址、WSL2/Docker 与反向解析（仅本机/路由器解析，不泄露到公网 DNS）
+
     '*.lan': system
     '*.local': system
     '*.localdomain': system
@@ -195,6 +235,7 @@ dns:
     '+.ip6.arpa': system
 
     # 2. 高优先级境外服务例外（置于 .cn 与国内规则集之前，强制走 Google / Cloudflare 加密 DoH）
+
     'services.googleapis.cn': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.googleapis.cn': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     '+.gstatic.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
@@ -228,6 +269,7 @@ dns:
     '+.fast.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
 
     # 3. 中国大陆域名、系统探活与国内直连 CDN（直连中国大陆加密 DoH，不外泄国内查询）
+
     'captive.apple.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.msftconnecttest.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.msftncsi.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
@@ -270,11 +312,20 @@ dns:
     'rule-set:微软中国服务': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     'rule-set:中国大陆域名': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
 
-    # 4. 海外 IP 检测与测速规则集（置于中国大陆域名之后，避免误伤 ip138 / cip.cc 等国内站；已剔除含大量境外域名的苹果服务/微软服务/游戏CDN/BTTracker）
+    # 4. 海外 IP 检测与测速规则集（置于中国大陆域名之后，避免误伤 ip138/cip.cc；已剔除混合宽泛规则集）
+
     'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
 
+# 【模块 08】远程规则集定义（rule-providers，共 33 项：30 项 .mrs + 3 项无损文本）
+# 说明：
+#   - 1~14 天错峰更新（interval: 86400s ~ 1209600s），避免全量并发拉取超时或限流；
+#   - 30 项核心域名/IP 规则使用二进制 .mrs Radix Trie；仅 3 项无法无损替换的 Sukka 列表保留文本。
+
 rule-providers:
+
+  # [子块 08.1] 通用查询类规则（MetaCubeX .mrs）
+
   IP归属地检测:
     type: http
     behavior: domain
@@ -283,7 +334,10 @@ rule-providers:
     path: ./ruleset/geosite_ip_geo_detect.mrs
     interval: 806400
 
-  # Sukka Ruleset
+  # [子块 08.2] MetaCubeX 与 Sukka CDN / 语音直连规则
+  # - 苹果国内CDN 已无损升级为 MetaCubeX 二进制 apple-cn.mrs（100% 覆盖原列表）；
+  # - 微软国内CDN、Sukka直连规则、AI语音IP段（含 ASN/853 条语音段）无损保留文本格式。
+
   苹果国内CDN:
     type: http
     behavior: domain
@@ -313,7 +367,8 @@ rule-providers:
     path: ./ruleset/sukkaw_ai_ip.txt
     interval: 172800
 
-  # MetaCubeX Ruleset
+  # [子块 08.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
+
   局域网与私有域:
     type: http
     behavior: domain
@@ -342,7 +397,8 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
     path: ./ruleset/geosite_ads.mrs
     interval: 129600
-  # 秋风广告规则（专注国内 App 开屏与广告 SDK）
+  # [子块 08.4] AWAvenue 秋风广告规则（.mrs，专注拦截国内 App 开屏与内置广告 SDK）
+
   秋风去广告:
     type: http
     behavior: domain
@@ -512,12 +568,20 @@ rule-providers:
     path: ./ruleset/geoip_google.mrs
     interval: 864000
 
-# ==================== 代理节点（本地添加位置） ====================
-# 方式一（直接填写节点）：
-#   1. 把下面的 `proxies: []` 改成 `proxies:`（一定要删掉 []）
-#   2. 在下面按 YAML 列表格式粘贴你的节点（支持 SS/VMess/VLESS Reality/Trojan/Hysteria2/TUIC/AnyTLS 等协议，
-#      也支持通过 `dialer-proxy` 配置链式代理落地；节点名含 香港/HK、新加坡/SG、日本/JP、台湾/TW、美国/US 等会自动分入对应地区组）
+# 【模块 09】代理节点接入区（模板保持纯净占位，个人节点请填在本地或 Merge 覆写）
+
+# [方式一说明：直接在本文件填写单节点]
+#   1. 将下方独立的 `proxies: []` 改为 `proxies:`（务必删除方括号 []）；
+#   2. 在 `proxies:` 下一行起按 YAML 列表粘贴节点（支持 SS/VMess/VLESS Reality/Trojan/
+#      Hysteria2/TUIC/AnyTLS 等），也可搭配 `dialer-proxy` 实现链式落地；
+#   3. 节点名包含 香港/HK、新加坡/SG、日本/JP、台湾/TW、美国/US 会自动归入对应地区组。
+
 proxies: []
+
+# [方式一示例模板（以下保持注释停用；需手动添加时参照格式并移除 uTLS/链式注释说明）]
+# - Mihomo v1.19+ 需直接在节点属性或下方 override 中指定 `client-fingerprint`；
+# - 可选 `dialer-proxy` 指定前置策略组或节点名，实现链式代理落地。
+
   # - name: "🇭🇰 香港节点 01"
   #   type: ss
   #   server: your-server.com
@@ -531,10 +595,14 @@ proxies: []
   #   uuid: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
   #   tls: true
   #   servername: your-server.com
-  #   client-fingerprint: chrome # Mihomo v1.19+ 需直接在节点或下方 override 中指定 uTLS 指纹
-  #   # dialer-proxy: "🇭🇰 香港节点" # 可选：通过前置节点做链式代理落地
+  #   client-fingerprint: chrome
+  #   dialer-proxy: "🇭🇰 香港节点"
 
-# 方式二（可选：引入本地或远程节点集合，已按 Mihomo 语法改写）：
+# [方式二示例模板：引入本地节点文件或机场订阅集合（Clash Verge 建议直接放在扩展 Merge 覆写）]
+# - `filter` 可选：在 Provider 层统一过滤到期/流量/官网等信息提示节点；
+# - `override` 可选：统一补充 udp、client-fingerprint、additional-prefix 等属性；
+# - `lazy: false`：关闭惰性测速，全天 24 小时后台主动周期探活。
+
 # proxy-providers:
 #   local_nodes:
 #     type: file
@@ -554,11 +622,11 @@ proxies: []
 #     header:
 #       User-Agent:
 #         - "ClashMeta"
-#     # filter: '^(?!.*(到期|剩余|流量|官网|套餐|维护)).*$' # 可选：在 Provider 层统一过滤信息节点
-#     # override:
-#     #   udp: true
-#     #   client-fingerprint: chrome
-#     #   additional-prefix: "[机场] "
+#     filter: '^(?!.*(到期|剩余|流量|官网|套餐|维护)).*$'
+#     override:
+#       udp: true
+#       client-fingerprint: chrome
+#       additional-prefix: "[机场] "
 #     health-check:
 #       enable: true
 #       url: http://www.gstatic.com/generate_204
@@ -567,7 +635,16 @@ proxies: []
 #       timeout: 3000
 #       lazy: false
 
+# 【模块 10】策略组编排（24 个可见组 + 5 个隐藏自动测速子组 + GLOBAL）
+# 说明：采用「可见手选总控 + 隐藏区域 1x 自动测速组」结构，既保极简 UI 又兼顾 24 小时容灾。
+
 proxy-groups:
+
+  # [子块 10.1] 顶层总控入口与 24 小时自动容灾调度组
+  # - 🚀 节点选择：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
+  # - 🛡️ 自动容灾：聚合五大核心区最低延迟节点（lazy: false 全天候主动保活容灾）；
+  # - 🌐 非港容灾：台/新/日/美四区最低延迟容灾（严格排除香港，专供 AI / TikTok 等）。
+
 - name: 🚀 节点选择
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/b739607cfc3c232f4939ce82f8a09794884ad46e/icons/proxy-hd.png
@@ -613,6 +690,10 @@ proxy-groups:
     - 🇸🇬 新加坡自动
     - 🇯🇵 日本自动
     - 🇺🇸 美国自动
+  # [子块 10.2] 高频海外业务分流组
+  # - 🤖 AI服务 与 🎵 TikTok 默认首选 🌐 非港容灾，列表中严格不含香港节点与含港组；
+  # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动固定任一地区或单节点。
+
 - name: 🤖 AI服务
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/ai-hd.png
@@ -720,6 +801,10 @@ proxy-groups:
   - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
+  # [子块 10.3] 五大核心地区手选组 + 隐藏 1x 低倍率自动测速子组
+  # - 每个地区组首项自动接入对应的 hidden `*-自动` url-test 子组，也可手动固定单个节点；
+  # - 所有隐藏 `*-自动` 子组均屏蔽 >=1.5x 高倍率、实验及信息节点，且设 empty-fallback: REJECT 防泄直连。
+
 - name: 🇭🇰 香港节点
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/hk-hd.png
@@ -845,6 +930,10 @@ proxy-groups:
   include-all-providers: true
   filter: '(?i)🇺🇸|美国|United\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)'
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验|高倍|(?:^|[^0-9.])(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\s*(?:1\.[5-9]|[2-9](?:\.[0-9]+)?|10)(?:$|[^0-9.])'
+  # [子块 10.4] 媒体 / 工具 / 全量节点汇总与基础出口组（含 GLOBAL）
+  # - 🌍 其它节点：排除五大区与信息节点后的其余地区汇总；
+  # - 🍎 苹果服务 / 🎮 游戏平台默认直连，其余按需走容灾代理或拦截。
+
 - name: 📺 国外媒体
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/ae73f84c756a7410824a0be7a637a18b41c9826e/icons/foreign_media-hd.png
@@ -948,8 +1037,12 @@ proxy-groups:
   - DIRECT
   - REJECT
 
+# 【模块 11】8 阶段分流规则漏斗（rules，严格自上而下顺序匹配）
+
 rules:
-# 1. DNS 分流
+
+  # [阶段 1] DoH / DoT 加密 DNS 通道分流（确保境外/境内加密解析流量不互串死锁）
+
 - IP-CIDR,8.8.8.8/32,🚀 节点选择,no-resolve
 - IP-CIDR,8.8.4.4/32,🚀 节点选择,no-resolve
 - IP-CIDR6,2001:4860:4860::8888/128,🚀 节点选择,no-resolve
@@ -975,7 +1068,10 @@ rules:
 - DOMAIN,doh.pub,🎯 全球直连
 - DOMAIN,dns.pub,🎯 全球直连
 
-# 2. 局域网与语音例外（核心 13 条内网 CIDR 保底离线零泄露 + 二进制 .mrs 补齐 28 条保留段，免加载 Country.mmdb）
+  # [阶段 2] 局域网与语音例外
+  # - 先用 13 条内联私有/保留 CIDR 保底（离线冷启动零泄露），再用 局域网IP段(.mrs) 补齐全量 28 段；
+  # - 免加载 Country.mmdb（已移除 GEOIP,LAN）；放行 NTP 校时及 ChatGPT Voice 专属域/端口。
+
 - RULE-SET,局域网与私有域,🎯 全球直连
 - IP-CIDR,0.0.0.0/8,🎯 全球直连,no-resolve
 - IP-CIDR,10.0.0.0/8,🎯 全球直连,no-resolve
@@ -999,7 +1095,8 @@ rules:
 - AND,((DOMAIN-SUFFIX,production.livekit.cloud),(DOMAIN-KEYWORD,chatgpt.)),🤖 AI服务
 - AND,((NETWORK,UDP),(DST-PORT,3478),(RULE-SET,AI语音IP段,no-resolve)),🤖 AI服务
 
-# 3. 广告与 PCDN 拦截（已移除 Mihomo 不支持的 no-track 参数）
+  # [阶段 3] iCloud 隐私中继降级、PCDN 拦截与双层广告过滤（已移除 Mihomo 不支持的 no-track）
+
 - AND,((DOMAIN-SUFFIX,apple-dns.net),(DOMAIN-KEYWORD,mask)),REJECT
 - DOMAIN-SUFFIX,mask.icloud.com,REJECT
 - DOMAIN-SUFFIX,mask-h2.icloud.com,REJECT
@@ -1011,7 +1108,10 @@ rules:
 - RULE-SET,秋风去广告,🚫 广告拦截
 - RULE-SET,全局广告规则,🚫 广告拦截
 
-# 3.5 Windows 桌面端进程直连与语音/会议例外（防止桌面音视频通话被下方 WebRTC 规则误杀，并避免下载器跑光代理流量）
+  # [阶段 3.5] Windows 桌面端进程直连与语音/会议例外
+  # - 保护下载器、会议及远控直连不耗代理流量，放行微信/QQ/Discord/Telegram 语音防止被 Stage 4 误杀；
+  # - 6 条 UDP 进程规则全部将 (NETWORK,UDP) 前置，让海量 TCP 连接零进程查表即可短路跳过。
+
 - PROCESS-NAME,qbittorrent.exe,🎯 全球直连
 - PROCESS-NAME,aria2c.exe,🎯 全球直连
 - PROCESS-NAME,Motrix.exe,🎯 全球直连
@@ -1030,7 +1130,8 @@ rules:
 - AND,((NETWORK,UDP),(PROCESS-NAME,Discord.exe)),💬 即时通讯
 - AND,((NETWORK,UDP),(PROCESS-NAME,Telegram.exe)),💬 即时通讯
 
-# 4. WebRTC 防泄露（保留浏览器及常规应用防泄露，上方已为会议/即时通讯/远程桌面例外放行）
+  # [阶段 4] WebRTC 防泄露阻断（保护浏览器真实公网 IP 不经 STUN/TURN 泄露）
+
 - DOMAIN-KEYWORD,stun,REJECT-DROP
 - DOMAIN-KEYWORD,coturn,REJECT-DROP
 - DOMAIN-KEYWORD,webrtc,REJECT-DROP
@@ -1039,7 +1140,8 @@ rules:
 - AND,((DOMAIN-KEYWORD,turn),(DOMAIN-REGEX,(^|\.)turn-?[0-9]+\.)),REJECT-DROP
 - OR,((DST-PORT,3478),(DST-PORT,19302),(DST-PORT,5349),(DST-PORT,3479),(DST-PORT,5348),(DST-PORT,19303),(DST-PORT,19304),(DST-PORT,19305),(DST-PORT,19306),(DST-PORT,19307),(DST-PORT,19308),(DST-PORT,19309)),REJECT-DROP
 
-# 5. 系统探测、国内直连前置与 QUIC 阻断
+  # [阶段 5] 系统网络探测、国内 Direct CDN、NAS 例外与海外 QUIC (UDP:443) 阻断
+
 - DOMAIN,captive.apple.com,🎯 全球直连
 - DOMAIN-SUFFIX,msftconnecttest.com,🎯 全球直连
 - DOMAIN-SUFFIX,msftncsi.com,🎯 全球直连
@@ -1062,7 +1164,8 @@ rules:
 - DOMAIN-SUFFIX,ugnas.com,🎯 全球直连
 - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,中国大陆域名),(RULE-SET,中国大陆IP段,no-resolve)))))),REJECT
 
-# 6. 高频海外服务分流
+  # [阶段 6] 高频海外核心服务精准分流（AI / 即时通讯 / 社交 / GitHub / TikTok / 流媒体 / 测速）
+
 - DOMAIN,www.bing.com,🚀 节点选择
 - DOMAIN-SUFFIX,copilot.microsoft.com,🤖 AI服务
 - DOMAIN,steamcommunity.com,🚀 节点选择
@@ -1139,7 +1242,8 @@ rules:
 - RULE-SET,常见代理域名,🚀 节点选择
 - RULE-SET,苹果服务域名,🍎 苹果服务
 
-# 7. 中国大陆核心直连与低频补充
+  # [阶段 7] 中国大陆域名核心直连截断 + 国际游戏 + 微软常规域 + IP 检测与国内补充直连
+
 - RULE-SET,中国大陆域名,🎯 全球直连
 - RULE-SET,国际游戏平台,🎮 游戏平台
 - RULE-SET,微软服务域名,🎯 全球直连
@@ -1175,7 +1279,8 @@ rules:
 - RULE-SET,微软国内CDN,🎯 全球直连
 - RULE-SET,Sukka直连规则,🎯 全球直连
 
-# 8. 兜底分流
+  # [阶段 8] 最终兜底分流（IP-CIDR 均带 no-resolve 防额外 DNS 查询，全部未命中交由 🐟 漏网之鱼）
+
 - RULE-SET,国外流媒体合集,📺 国外媒体
 - RULE-SET,AI语音IP段,🤖 AI服务,no-resolve
 - RULE-SET,TelegramIP段,💬 即时通讯,no-resolve

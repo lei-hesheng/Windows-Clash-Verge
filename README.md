@@ -137,9 +137,11 @@ proxies:
     network: tcp
     tls: true
     servername: your-server.com
-    client-fingerprint: chrome # Mihomo v1.19+ 请直接在节点或 override 中指定 uTLS 指纹
+    # Mihomo v1.19+ 请直接在节点或 override 中指定 uTLS 指纹
+    client-fingerprint: chrome
     udp: true
-    # dialer-proxy: "🇭🇰 香港节点" # 可选：通过前置节点做链式代理落地
+    # 可选：取消下一行注释，通过前置节点做链式代理落地
+    # dialer-proxy: "🇭🇰 香港节点"
 
   - name: "🇯🇵 日本节点 01"
     type: hysteria2

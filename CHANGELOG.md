@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 规范主配置注释结构，文字注释全部独立置于代码上方
+
+- **全局模块化纯文字注释与零行尾注释**：为 `Windows-Clash-Verge.yaml` 全部 11 个主模块、子块与 8 阶段规则漏斗补充独立文字注释并空行分隔，移除装饰分割线及所有与代码同行的行尾 `#` 注释（含 `prefer-h3`、`respect-rules`、节点模板示例与 `README.md` 示例块），保持 `yaml.safe_load` 解析结果与原配置 100% 等价。
+- **统一 DNS 出站参数引号格式**：将 `proxy-server-nameserver`、`direct-nameserver`、`nameserver` 下的 `#DIRECT` 与 `#🚀 节点选择` 地址统一加上单引号并与 `nameserver-policy` 对齐，防止编辑器将出站绑定语法误高亮为行内注释，并补充提示说明。
+
 ## [2026-12-27] 无损 `.mrs` 规则升级、免 `Country.mmdb` 与热路径优化
 
 - **`苹果国内CDN` 无损切换为二进制 `.mrs`**：改用 `MetaCubeX/meta-rules-dat` 的 `apple-cn.mrs`（165 条规则，经集合比对 100% 覆盖原 Sukka `apple_cdn.txt` 且补充 6 条国内 Apple CDN 域名）；其余 `3` 项 Sukka 文本规则集（`AI语音IP段`、`微软国内CDN`、`Sukka直连规则`）因包含独有规则或 `classical` 混合语法而完整保留，全配置二进制 `.mrs` 比例提升至 `30 / 33`。
