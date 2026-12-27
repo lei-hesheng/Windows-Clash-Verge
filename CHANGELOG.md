@@ -2,6 +2,13 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-27] 无损 `.mrs` 规则升级、免 `Country.mmdb` 与热路径优化
+
+- **`苹果国内CDN` 无损切换为二进制 `.mrs`**：改用 `MetaCubeX/meta-rules-dat` 的 `apple-cn.mrs`（165 条规则，经集合比对 100% 覆盖原 Sukka `apple_cdn.txt` 且补充 6 条国内 Apple CDN 域名）；其余 `3` 项 Sukka 文本规则集（`AI语音IP段`、`微软国内CDN`、`Sukka直连规则`）因包含独有规则或 `classical` 混合语法而完整保留，全配置二进制 `.mrs` 比例提升至 `30 / 33`。
+- **新增 `局域网IP段`（`geoip/private.mrs`）并消除 `GEOIP,LAN` / `GEOIP,CN`**：在 Stage 2 保留 13 条核心内联 `IP-CIDR`/`IP-CIDR6` 离线保底的基础上，追加 `MetaCubeX/meta-rules-dat` `geoip/private.mrs`（28 条全量私网与保留段）；在 Stage 5 QUIC 阻断与 Stage 8 兜底中移除与 `中国大陆IP段`（`geoip/cn.mrs`）重复的 `GEOIP,CN`，使配置运行不再加载 `Country.mmdb`。
+- **Stage 3.5 UDP `AND` 条件短路优化**：将微信 / QQ / 企微 / Discord / Telegram 6 条进程 UDP 规则统一调整为 `(NETWORK,UDP)` 前置的 `(AND,((NETWORK,UDP),(PROCESS-NAME,...)))`，使海量普通 TCP 连接在内核规则匹配阶段无需触发 Windows 进程查表即可直接短路跳过。
+- **同步更新 `README.md`**：更新 `33` 项规则集清单、Mermaid 分流图与首次导入手动更新规则集说明；实测无 `Country.mmdb` 热缓存稳态 `WorkingSet` ~47 MB、`Private` ~80 MB、20 域名 DoH 基准 20/20 (`0.90s`)、零明文 DNS 与零错误/警告日志。
+
 ## [2026-12-26] 补全所有引用开源项目的上游致谢
 
 - **完善 `README.md` 第八节上游致谢**：按「配置母本与生态支撑」「规则集与 GeoIP/GeoSite 开源数据上游」「策略组矢量图标资产与构建工具」三大类补全全部引用的开源项目（含 `SukkaW/Surge`、`felixonmars/dnsmasq-china-list`、`devicons`、`Bootstrap Icons`、`twemoji`、`resvg`、`Pillow`、`numpy`、`Stash` 等）。

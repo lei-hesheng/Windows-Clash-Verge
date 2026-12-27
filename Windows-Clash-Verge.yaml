@@ -287,9 +287,9 @@ rule-providers:
   苹果国内CDN:
     type: http
     behavior: domain
-    format: text
-    url: https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt
-    path: ./ruleset/sukkaw_apple_cdn.txt
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs
+    path: ./ruleset/geosite_apple_cn.mrs
     interval: 288000
   微软国内CDN:
     type: http
@@ -320,6 +320,13 @@ rule-providers:
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
     path: ./ruleset/geosite_private.mrs
+    interval: 1209600
+  局域网IP段:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./ruleset/geoip_private.mrs
     interval: 1209600
   NTP授时服务:
     type: http
@@ -968,9 +975,8 @@ rules:
 - DOMAIN,doh.pub,🎯 全球直连
 - DOMAIN,dns.pub,🎯 全球直连
 
-# 2. 局域网与语音例外
+# 2. 局域网与语音例外（核心 13 条内网 CIDR 保底离线零泄露 + 二进制 .mrs 补齐 28 条保留段，免加载 Country.mmdb）
 - RULE-SET,局域网与私有域,🎯 全球直连
-- GEOIP,LAN,🎯 全球直连,no-resolve
 - IP-CIDR,0.0.0.0/8,🎯 全球直连,no-resolve
 - IP-CIDR,10.0.0.0/8,🎯 全球直连,no-resolve
 - IP-CIDR,100.64.0.0/10,🎯 全球直连,no-resolve
@@ -984,6 +990,7 @@ rules:
 - IP-CIDR6,fc00::/7,🎯 全球直连,no-resolve
 - IP-CIDR6,fe80::/10,🎯 全球直连,no-resolve
 - IP-CIDR6,ff00::/8,🎯 全球直连,no-resolve
+- RULE-SET,局域网IP段,🎯 全球直连,no-resolve
 - AND,((NETWORK,UDP),(DST-PORT,123)),🎯 全球直连
 - RULE-SET,NTP授时服务,🎯 全球直连
 - DOMAIN-SUFFIX,voice.chatgpt.com,🤖 AI服务
@@ -1016,12 +1023,12 @@ rules:
 - PROCESS-NAME,ToDesk_Service.exe,🎯 全球直连
 - PROCESS-NAME,SunloginClient.exe,🎯 全球直连
 - PROCESS-NAME,OrayRemoteService.exe,🎯 全球直连
-- AND,((PROCESS-NAME,Weixin.exe),(NETWORK,UDP)),🎯 全球直连
-- AND,((PROCESS-NAME,WeChat.exe),(NETWORK,UDP)),🎯 全球直连
-- AND,((PROCESS-NAME,QQ.exe),(NETWORK,UDP)),🎯 全球直连
-- AND,((PROCESS-NAME,WXWork.exe),(NETWORK,UDP)),🎯 全球直连
-- AND,((PROCESS-NAME,Discord.exe),(NETWORK,UDP)),💬 即时通讯
-- AND,((PROCESS-NAME,Telegram.exe),(NETWORK,UDP)),💬 即时通讯
+- AND,((NETWORK,UDP),(PROCESS-NAME,Weixin.exe)),🎯 全球直连
+- AND,((NETWORK,UDP),(PROCESS-NAME,WeChat.exe)),🎯 全球直连
+- AND,((NETWORK,UDP),(PROCESS-NAME,QQ.exe)),🎯 全球直连
+- AND,((NETWORK,UDP),(PROCESS-NAME,WXWork.exe)),🎯 全球直连
+- AND,((NETWORK,UDP),(PROCESS-NAME,Discord.exe)),💬 即时通讯
+- AND,((NETWORK,UDP),(PROCESS-NAME,Telegram.exe)),💬 即时通讯
 
 # 4. WebRTC 防泄露（保留浏览器及常规应用防泄露，上方已为会议/即时通讯/远程桌面例外放行）
 - DOMAIN-KEYWORD,stun,REJECT-DROP
@@ -1053,7 +1060,7 @@ rules:
 - DOMAIN-SUFFIX,synology.me,🎯 全球直连
 - DOMAIN-SUFFIX,ug.link,🎯 全球直连
 - DOMAIN-SUFFIX,ugnas.com,🎯 全球直连
-- AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,中国大陆域名),(RULE-SET,中国大陆IP段,no-resolve),(GEOIP,CN,no-resolve)))))),REJECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,中国大陆域名),(RULE-SET,中国大陆IP段,no-resolve)))))),REJECT
 
 # 6. 高频海外服务分流
 - DOMAIN,www.bing.com,🚀 节点选择
@@ -1174,5 +1181,4 @@ rules:
 - RULE-SET,TelegramIP段,💬 即时通讯,no-resolve
 - RULE-SET,谷歌服务IP段,🔍 谷歌服务,no-resolve
 - RULE-SET,中国大陆IP段,🎯 全球直连,no-resolve
-- GEOIP,CN,🎯 全球直连,no-resolve
 - MATCH,🐟 漏网之鱼
