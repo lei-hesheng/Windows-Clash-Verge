@@ -6,9 +6,7 @@
 //           且每次推送会由 GitHub Actions 自动校验深度等价与 mihomo -t 合法性。
 
 const ICON_HOST = "https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge";
-const ICON_MAIN = `${ICON_HOST}/ae73f84c756a7410824a0be7a637a18b41c9826e/icons`;
-const ICON_PROXY = `${ICON_HOST}/b739607cfc3c232f4939ce82f8a09794884ad46e/icons/proxy-hd.png`;
-const ICON_NONHK = `${ICON_HOST}/2b368591753bdadbdf8524d168b9890177cade36/icons/failover-nonhk-hd.png`;
+const ICON_MAIN = `${ICON_HOST}/main/icons`;
 
 const META_RULES = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo";
 const REPO_MRS = `${ICON_HOST}/main/mrs`;
@@ -48,11 +46,11 @@ const FILTER_EXP = `(?i)${FILTER_INFO_BASE}|实验`;
 const FILTER_1X = `${FILTER_EXP}|高倍|(?:^|[^0-9.])(?:1\\.[5-9]|[2-9](?:\\.[0-9]+)?|10)\\s*(?:倍|x|×)|(?:^|[^a-z0-9])x\\s*(?:1\\.[5-9]|[2-9](?:\\.[0-9]+)?|10)(?:$|[^0-9.])`;
 
 const REGION_SPECS = [
-  ["🇭🇰 香港", "hk-hd.png", "🇭🇰|香港|Hong\\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)"],
-  ["🇸🇬 新加坡", "sg-hd.png", "🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)"],
-  ["🇯🇵 日本", "jp-hd.png", "🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)"],
-  ["🇹🇼 台湾", "tw-hd.png", "🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)"],
-  ["🇺🇸 美国", "us-hd.png", "🇺🇸|美国|United\\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)"]
+  ["🇭🇰 香港", "hk-256.png", "🇭🇰|香港|Hong\\s?Kong|(^|[^a-zA-Z])HKT?([^a-zA-Z]|$)"],
+  ["🇸🇬 新加坡", "sg-256.png", "🇸🇬|新加坡|狮城|Singapore|(^|[^a-zA-Z])SG([^a-zA-Z]|$)"],
+  ["🇯🇵 日本", "jp-256.png", "🇯🇵|日本|Japan|(^|[^a-zA-Z])JP([^a-zA-Z]|$)"],
+  ["🇹🇼 台湾", "tw-256.png", "🇹🇼|台湾|台北|新北|Taiwan|(^|[^a-zA-Z])TW([^a-zA-Z]|$)"],
+  ["🇺🇸 美国", "us-256.png", "🇺🇸|美国|United\\s?States|(^|[^a-zA-Z])USA?([^a-zA-Z]|$)"]
 ];
 
 const FILTER_OTHER = `(?i)${FILTER_INFO_BASE}|${REGION_SPECS[0][2]}|${REGION_SPECS[4][2]}|${REGION_SPECS[2][2]}|${REGION_SPECS[1][2]}|${REGION_SPECS[3][2]}`;
@@ -381,23 +379,23 @@ function buildProxyGroups() {
     {
       name: "🚀 节点选择",
       type: "select",
-      icon: ICON_PROXY,
+      icon: `${ICON_MAIN}/proxy-256.png`,
       proxies: COMMON_GROUP_PROXIES.slice(0, 4)
         .concat(COMMON_GROUP_PROXIES.slice(5))
         .concat(["🎯 全球直连"])
     },
-    probeGroup("🛡️ 自动容灾", "url-test", `${ICON_MAIN}/failover-hd.png`, AUTO_ALL_CHILDREN, { tolerance: 50 }),
-    probeGroup("🛡️ 稳态容灾", "fallback", `${ICON_MAIN}/failover-hd.png`, AUTO_STEADY_CHILDREN, { hidden: true }),
-    probeGroup("🌐 非港容灾", "url-test", ICON_NONHK, AUTO_NONHK_CHILDREN, { tolerance: 100 }),
-    probeGroup("🌐 非港稳态", "fallback", ICON_NONHK, AUTO_NONHK_CHILDREN, { hidden: true }),
-    selectGroup("🤖 AI服务", "ai-hd.png", AI_GROUP_PROXIES),
-    selectGroup("💬 即时通讯", "im-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("🔍 谷歌服务", "google-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("▶️ YouTube", "youtube-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("📸 社交媒体", "social-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("🎵 TikTok", "tiktok-hd.png", NONHK_GROUP_PROXIES),
-    selectGroup("🐱 GitHub", "github-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("🐟 漏网之鱼", "final-hd.png", withDirectAfterSelect)
+    probeGroup("🛡️ 自动容灾", "url-test", `${ICON_MAIN}/failover-256.png`, AUTO_ALL_CHILDREN, { tolerance: 50 }),
+    probeGroup("🛡️ 稳态容灾", "fallback", `${ICON_MAIN}/failover-256.png`, AUTO_STEADY_CHILDREN, { hidden: true }),
+    probeGroup("🌐 非港容灾", "url-test", `${ICON_MAIN}/failover-nonhk-256.png`, AUTO_NONHK_CHILDREN, { tolerance: 100 }),
+    probeGroup("🌐 非港稳态", "fallback", `${ICON_MAIN}/failover-nonhk-256.png`, AUTO_NONHK_CHILDREN, { hidden: true }),
+    selectGroup("🤖 AI服务", "ai-256.png", AI_GROUP_PROXIES),
+    selectGroup("💬 即时通讯", "im-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("🔍 谷歌服务", "google-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("▶️ YouTube", "youtube-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("📸 社交媒体", "social-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("🎵 TikTok", "tiktok-256.png", NONHK_GROUP_PROXIES),
+    selectGroup("🐱 GitHub", "github-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("🐟 漏网之鱼", "final-256.png", withDirectAfterSelect)
   ];
 
   for (let i = 0; i < REGION_SPECS.length; i += 1) {
@@ -440,14 +438,14 @@ function buildProxyGroups() {
   }
 
   groups.push(
-    selectGroup("📺 国外媒体", "foreign_media-hd.png", COMMON_GROUP_PROXIES),
-    selectGroup("🍎 苹果服务", "apple-hd.png", directFirst),
-    selectGroup("🎮 游戏平台", "game-hd.png", directFirst),
-    selectGroup("🏎️ 测速工具", "speedtest-hd.png", withDirectAfterSelect),
+    selectGroup("📺 国外媒体", "foreign_media-256.png", COMMON_GROUP_PROXIES),
+    selectGroup("🍎 苹果服务", "apple-256.png", directFirst),
+    selectGroup("🎮 游戏平台", "game-256.png", directFirst),
+    selectGroup("🏎️ 测速工具", "speedtest-256.png", withDirectAfterSelect),
     {
       name: "🌍 其它节点",
       type: "select",
-      icon: `${ICON_MAIN}/global-hd.png`,
+      icon: `${ICON_MAIN}/global-256.png`,
       "include-all-proxies": true,
       "include-all-providers": true,
       "exclude-type": "Direct|Reject",
@@ -456,18 +454,18 @@ function buildProxyGroups() {
     {
       name: "📡 全部节点",
       type: "select",
-      icon: `${ICON_MAIN}/server-hd.png`,
+      icon: `${ICON_MAIN}/server-256.png`,
       "include-all-proxies": true,
       "include-all-providers": true,
       "exclude-type": "Direct|Reject",
       "exclude-filter": `(?i)${FILTER_INFO_BASE}`
     },
-    selectGroup("🚫 广告拦截", "advertising-hd.png", ["REJECT", "DIRECT"]),
-    selectGroup("🎯 全球直连", "direct-hd.png", ["DIRECT"]),
+    selectGroup("🚫 广告拦截", "advertising-256.png", ["REJECT", "DIRECT"]),
+    selectGroup("🎯 全球直连", "direct-256.png", ["DIRECT"]),
     {
       name: "GLOBAL",
       type: "select",
-      icon: `${ICON_MAIN}/global-hd.png`,
+      icon: `${ICON_MAIN}/global-256.png`,
       "include-all-proxies": true,
       "include-all-providers": true,
       "exclude-type": "Direct|Reject",

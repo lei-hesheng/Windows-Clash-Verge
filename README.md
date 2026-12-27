@@ -77,7 +77,7 @@ Windows-Clash-Verge/
 │       ├── validate.yml               # 自动校验 Mihomo 语法、override.js 等价性与 36 项规则/图标存活
 │       ├── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
 │       └── sync-upstream.yml          # 每日自动巡检上游 zhouxingxing 更新并创建追踪 Issue
-├── icons/                             # 24 个 512×512 纯矢量高清统一圆角卡片策略组图标（*-hd.png 破除旧缓存）
+├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
 ├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md                       # 桌面端适配与优化变更记录
 ├── LICENSE                            # MIT 开源许可证
@@ -294,7 +294,7 @@ proxies:
 3. **桌面端稳定性、24 小时防断连与缓存参数**：补充 `unified-delay: true`、`find-process-mode: strict`、`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`、`geo-auto-update: true`（168 小时周期）、`profile.store-selected`、`profile.store-fake-ip` 与桌面端 `fake-ip-filter` 条目。
 4. **桌面端音视频例外与下载器直连**：新增 Stage 3.5 进程规则，保护腾讯会议/微信/QQ/Discord/Telegram 音视频及远程桌面不被 WebRTC 规则误杀，并让常见 BT/网盘下载工具直连。
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
-6. **策略组图标高清视觉统一**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标全部由纯矢量 SVG 原生渲染为统一 `512×512` 尺寸与圆角白底微边框卡片风格（圆形统一地区旗帜与居中光学留白，采用 `*-hd.png` 文件名彻底绕过 Clash Verge 仅按文件名命中的本地旧缓存，并清理仓库内全部旧版无用图标）。
+6. **策略组图标高清视觉统一与内存优化**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标统一优化为 **`256×256` 无损 2×2 面积积分（BOX）RGBA** 圆角卡片 PNG（既避免 Sinc 振铃与 PNG8 渐变色带，又将客户端 WebView2 解码位图/显存占用从 `24.00 MiB` 降至 **`6.00 MiB`（`-75.0%`）**、磁盘缓存体积从 `564,734 B` 降至 **`273,881 B`（`-51.5%`）**；采用 `*-256.png` 文件名彻底绕过 Clash Verge 仅按末段文件名命中的本地旧缓存并清理旧版图标）。
 7. **100% 二进制 `.mrs` 编译与免 `Country.mmdb` / `ASN.mmdb` 加载**：通过 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 将全部上游 `classical` 规则集去重编译为 `mrs/*.mrs`（`43,100 B` → `5,578 B`，`-87.1%`），并移除已被 Stage 6 Anthropic CIDR（`160.79.104.0/21` 与 `2607:6bc0::/32`）覆盖的 `IP-ASN,399358` 以及被 `microsoft.mrs` 100% 覆盖的 `微软国内CDN`；全配置实现 **`36/36 = 100%` 二进制 `.mrs`**，彻底摆脱运行时加载 `Country.mmdb` 与 `ASN.mmdb`，并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
 8. **24 小时抗泄露加固与云端自主更新闭环**：吸收上游 `24h` 加固补丁（HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`），并保留 Windows 专属增强（`🛡️ 稳态容灾`/`🌐 非港稳态`、Stage 6 PayPal/Stripe/Wise/arXiv 直达、模块化无深拷贝 [`override.js`](./override.js)）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周重编 `.mrs` 并过 `mihomo -t` 后直推 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日自动巡检上游 `zhouxingxing` 更新并开 Issue 追踪），实现规则与配置的无人值守自主同步。
 
@@ -317,14 +317,14 @@ proxies:
 - **[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)** — 提供高精准度「秋风去广告」`.mrs` 规则，专注拦截国内常用 App 开屏广告与内置追踪 SDK
 - **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为上游国内 Apple / Microsoft CDN 等列表提供基础域名数据源
 
-### 3. 策略组矢量图标资产与构建工具（24 枚 `512×512` 图标）
+### 3. 策略组矢量图标资产与构建工具（24 枚 `256×256` 图标）
 - **[simple-icons/simple-icons](https://github.com/simple-icons/simple-icons)** — 提供 Apple、OpenAI、YouTube、Instagram、TikTok、GitHub、Telegram、Steam、Speedtest 等品牌官方矢量轮廓
 - **[devicons/devicon](https://github.com/devicons/devicon)** — 提供四色标准 Google `G` 矢量图形路径
 - **[lipis/flag-icons](https://github.com/lipis/flag-icons)** — 提供中国香港、新加坡、日本、台湾、美国等圆形地区旗帜标准矢量源文件
 - **[twbs/icons (Bootstrap Icons)](https://github.com/twbs/icons)** — 提供 `rocket-takeoff-fill`、`shield-fill-check` 等界面图标矢量参考
 - **[twitter/twemoji](https://github.com/twitter/twemoji)**（社区持续维护：[jdecked/twemoji](https://github.com/jdecked/twemoji)）— 提供世界大洲地球矢量轮廓参考（CC-BY 4.0 协议）
 - **[Koolson/Qure](https://github.com/Koolson/Qure)** — 早期策略组图标参考与视觉灵感来源
-- **[RazrFalcon/resvg](https://github.com/RazrFalcon/resvg)**（`resvg-py`）、**[python-pillow/Pillow](https://github.com/python-pillow/Pillow)** 与 **[numpy/numpy](https://github.com/numpy/numpy)** — 用于将纯矢量 SVG 图标高精度原生渲染与后处理为统一 `512×512` 圆角卡片 PNG 资产
+- **[RazrFalcon/resvg](https://github.com/RazrFalcon/resvg)**（`resvg-py`）、**[python-pillow/Pillow](https://github.com/python-pillow/Pillow)** 与 **[numpy/numpy](https://github.com/numpy/numpy)** — 用于将纯矢量 SVG 图标高精度原生渲染、2×2 面积积分（`BOX`）降采样并无损滤波压紧为统一 `256×256` 圆角卡片 PNG 资产
 
 ### 免责声明
 
