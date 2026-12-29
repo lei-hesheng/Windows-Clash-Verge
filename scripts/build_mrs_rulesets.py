@@ -23,7 +23,9 @@ URLS = {
     "sk_pcdn": "https://ruleset.skk.moe/Clash/non_ip/reject-no-drop.txt",
     "sk_telemetry": "https://ruleset.skk.moe/Clash/non_ip/reject-drop.txt",
     "sk_direct": "https://ruleset.skk.moe/Clash/non_ip/direct.txt",
+    "sk_ai": "https://ruleset.skk.moe/Clash/non_ip/ai.txt",
     "sk_ai_ip": "https://ruleset.skk.moe/Clash/ip/ai.txt",
+    "mc_ai": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
     "mc_ads": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.list",
     "awavenue": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml",
     "mc_private": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list",
@@ -63,6 +65,30 @@ EXPECTED_SUKKA_KEYWORDS = {
     "DOMAIN-KEYWORD,westlawchina",
 }
 EXPECTED_AI_NON_IP = {"IP-ASN,399358"}
+CURATED_AI_EXTRA_DOMAINS = (
+    "+.ai.com",
+    "+.zed.dev",
+    "+.augmentcode.com",
+    "+.cognition.ai",
+    "+.genspark.ai",
+    "+.difyai.com",
+    "+.udio.com",
+    "+.runwayml.com",
+    "+.pika.art",
+    "+.lumalabs.ai",
+    "+.heygen.com",
+    "+.ideogram.ai",
+    "+.civitai.com",
+    "+.together.ai",
+    "+.replicate.com",
+    "+.fireworks.ai",
+    "+.character.ai",
+    "daily-cloudcode-pa.sandbox.googleapis.com",
+    "autopush-cloudcode-pa.googleapis.com",
+    "sandbox-cloudcode-pa.googleapis.com",
+    "+.jetski-webchannel.googleapis.com",
+)
+SKIP_SUKKA_AI_DOMAINS = {"api.github.com"}
 
 
 def zstd_compress(data: bytes) -> bytes:
@@ -79,8 +105,8 @@ def zstd_decompress(data: bytes) -> bytes:
     return _zstandard.ZstdDecompressor().decompress(data)
 
 
-def fetch_text(url: str, retries: int = 3) -> str:
-    """Download UTF-8 text from url with retry."""
+def fetch_text(url: str, retries: int = 5) -> str:
+    """Download UTF-8 text from url with exponential backoff retry."""
     for attempt in range(1, retries + 1):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "clash.meta"})
@@ -89,7 +115,7 @@ def fetch_text(url: str, retries: int = 3) -> str:
         except Exception:
             if attempt == retries:
                 raise
-            time.sleep(1.5 * attempt)
+            time.sleep((2 ** (attempt - 1)) * 1.5)
     raise RuntimeError(f"Unreachable fetch failure for {url}")
 
 
@@ -361,9 +387,31 @@ def build_all(
         else:
             ai_other.add(s)
 
+    mc_ai_ex, mc_ai_sf = _parse_domain_set({l.strip() for l in raw["mc_ai"].splitlines() if l.strip()})
+    ai_extra_doms: set[str] = set()
+    for l in raw["sk_ai"].splitlines():
+        s = l.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("DOMAIN-SUFFIX,"):
+            val = s.split(",", 1)[1].split(",")[0].strip().lower()
+            if val not in SKIP_SUKKA_AI_DOMAINS and not _is_covered(val, True, mc_ai_ex, mc_ai_sf):
+                ai_extra_doms.add("+." + val)
+        elif s.startswith("DOMAIN,"):
+            val = s.split(",", 1)[1].split(",")[0].strip().lower()
+            if val not in SKIP_SUKKA_AI_DOMAINS and not _is_covered(val, False, mc_ai_ex, mc_ai_sf):
+                ai_extra_doms.add(val)
+    for d in CURATED_AI_EXTRA_DOMAINS:
+        is_sf = d.startswith("+.")
+        val = d[2:] if is_sf else d
+        if not _is_covered(val, is_sf, mc_ai_ex, mc_ai_sf):
+            ai_extra_doms.add(d)
+    ai_extra_list = _dedup_domain_patterns(ai_extra_doms)
+
     assert len(httpdns_dom_list) >= 30 and len(httpdns_ips) >= 15
     assert len(pcdn_dom_list) >= 20 and len(tel_dom_list) >= 15
     assert len(dir_dom_list) >= 80 and len(ai_ips) >= 500
+    assert len(ai_extra_list) >= 10
 
     outputs = {
         "httpdns.mrs": encode_mrs_domain(httpdns_dom_list),
@@ -372,6 +420,7 @@ def build_all(
         "telemetry.mrs": encode_mrs_domain(tel_dom_list),
         "sukka_direct.mrs": encode_mrs_domain(dir_dom_list),
         "ai_voice_ip.mrs": encode_mrs_ipcidr(ai_ips),
+        "ai_extra.mrs": encode_mrs_domain(ai_extra_list),
     }
 
     summary_lines = [

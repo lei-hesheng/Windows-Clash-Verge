@@ -275,12 +275,7 @@ dns:
 
     # 2. 高优先级境外服务例外（严格对齐 Stage 2/5/6 分流优先级并置于 .cn 与国内规则集之前，防止谷歌/常见代理集合抢先截胡 AI、YouTube 与流媒体解析）
 
-    '+.ai.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
-    'cloud.zed.dev': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
-    'daily-cloudcode-pa.sandbox.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
-    'autopush-cloudcode-pa.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
-    'sandbox-cloudcode-pa.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
-    '+.jetski-webchannel.googleapis.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
+    'rule-set:AI扩展域名': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
     '+.voice.chatgpt.com': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
     '+.chatgpt.livekit.cloud': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
     '+.chatgpt.turn.livekit.cloud': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
@@ -409,7 +404,7 @@ dns:
     'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
     'rule-set:国外流媒体合集': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
 
-# 【模块 09】远程规则集定义（rule-providers，共 36 项：100% 二进制 .mrs）
+# 【模块 09】远程规则集定义（rule-providers，共 37 项：100% 二进制 .mrs）
 # 说明：
 #   - 1~14 天错峰更新（interval: 86400s ~ 1209600s，任意相邻间隔 >= 8 小时），避免全量并发拉取超时或限流；
 #   - 全部 36 项规则集均为二进制 .mrs Radix Trie / 合并 IP 区间（0 项 classical 文本规则，免加载 ASN.mmdb 与 Country.mmdb）；
@@ -478,6 +473,13 @@ rule-providers:
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_voice_ip.mrs
     path: ./ruleset/wcv_ai_voice_ip.mrs
     interval: 172800
+  AI扩展域名:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_extra.mrs
+    path: ./ruleset/wcv_ai_extra.mrs
+    interval: 1036800
 
   # [子块 09.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
 
@@ -856,15 +858,15 @@ proxy-groups:
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/google-256.png
   proxies:
+  - 🌐 非港容灾
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
-  - 🌐 非港容灾
   - 🚀 节点选择
-  - 🇭🇰 香港节点
-  - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
-  - 🇹🇼 台湾节点
   - 🇯🇵 日本节点
+  - 🇺🇸 美国节点
+  - 🇹🇼 台湾节点
+  - 🇭🇰 香港节点
   - 🌍 其它节点
   - 📡 全部节点
 - name: ▶️ YouTube
@@ -1343,14 +1345,9 @@ rules:
 - DOMAIN-SUFFIX,googleapis.cn,🔍 谷歌服务
 - DOMAIN-SUFFIX,gstatic.com,🔍 谷歌服务
 - RULE-SET,AI国际域名,🤖 AI服务
-- DOMAIN-SUFFIX,ai.com,🤖 AI服务
+- RULE-SET,AI扩展域名,🤖 AI服务
 - DOMAIN-KEYWORD,openai,🤖 AI服务
-- DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com,🤖 AI服务
-- DOMAIN,cloud.zed.dev,🤖 AI服务
-- DOMAIN-SUFFIX,jetski-webchannel.googleapis.com,🤖 AI服务
 - AND,((DOMAIN-SUFFIX,run.app),(DOMAIN-KEYWORD,antigravity-)),🤖 AI服务
-- DOMAIN,autopush-cloudcode-pa.googleapis.com,🤖 AI服务
-- DOMAIN,sandbox-cloudcode-pa.googleapis.com,🤖 AI服务
 - IP-CIDR,160.79.104.0/21,🤖 AI服务,no-resolve
 - IP-CIDR6,2607:6bc0::/32,🤖 AI服务,no-resolve
 - RULE-SET,海外即时通讯,💬 即时通讯

@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-29] 迁移全部扩展 AI 域名至远程自编译 `mrs/ai_extra.mrs` 并修复 Gemini 提示香港不支持
+
+- **修复 Gemini 提示香港不支持（`HKG`）**：将 `🔍 谷歌服务` 默认首选由 `🛡️ 自动容灾`（易选香港）调整为 **`🌐 非港容灾`**（`🇸🇬 新加坡 → 🇯🇵 日本 → 🇺🇸 美国 → 🇹🇼 台湾`），使 Google 账号认证（`accounts.google.com`）、`clients6.google.com`、`gstatic.com` 与 `🤖 AI服务` 共享同一非港出口区域，避免跨区会话触发 Gemini 香港地区限制。
+- **远程自主更新 `mrs/ai_extra.mrs`（`AI扩展域名`）**：在 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中接入 `Sukka ai.txt` 与 `MetaCubeX/meta-rules-dat`（`category-ai-!cn.list`）自动差集去重，连同 21 项主流海外 AI 平台域名（`zed.dev`、`augmentcode.com`、`cognition.ai`、`genspark.ai`、`difyai.com`、`udio.com`、`runwayml.com`、`pika.art`、`lumalabs.ai`、`heygen.com`、`ideogram.ai`、`civitai.com`、`together.ai`、`replicate.com`、`fireworks.ai`、`character.ai`、`ai.com`、Google Cloud Code / Jetski AI 域）一并编译为二进制 `mrs/ai_extra.mrs`，由 GitHub Actions `update-mrs.yml` 每周自动重编并推送；同步将 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 21 条内联 AI 域名收口为单一远程规则集 `AI扩展域名`（`interval: 1036800`，`37/37 = 100%` `.mrs`），流量与 DNS 均自动跟随 `🤖 AI服务` 远程更新；同时加固 `fetch_text` 为 5 次指数退避重试。
+
 ## [2026-12-29] 彻底移除 `lei-hesheng/zhouxingxing` 上游引用，转为纯开源规则独立维护
 
 - **解除上游耦合**：移除 [`.github/upstream-sync.json`](./.github/upstream-sync.json) 与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)，清理 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 顶部 `# Source:` 及 [`README.md`](./README.md) 中全部 `lei-hesheng/zhouxingxing` 引用。
