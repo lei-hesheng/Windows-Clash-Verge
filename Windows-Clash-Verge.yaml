@@ -157,7 +157,7 @@ dns:
     - https://1.12.12.12/dns-query
 
   # [子块 08.2] 代理节点域名专用 DNS：显式直连大陆加密 DoH，防止启动死锁与明文探测
-  # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 节点选择 / 各业务策略组 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
+  # 重要提示：下方引号内地址末尾的 #DIRECT / #🚀 默认节点 / 各业务策略组 均为 Mihomo 的 DNS 出站绑定语法（代码本身），不是注释，请勿删改或拆行
 
   proxy-server-nameserver:
     - 'https://223.5.5.5/dns-query#DIRECT'
@@ -174,13 +174,13 @@ dns:
     - 'https://doh.pub/dns-query#DIRECT'
   direct-nameserver-follow-policy: true
 
-  # [子块 08.4] 默认 / 境外通用 DNS：绑定主策略总控（#🚀 节点选择），随策略自动或手动切换
+  # [子块 08.4] 默认 / 境外通用 DNS：绑定主策略总控（#🚀 默认节点），随策略自动或手动切换
 
   nameserver:
-    - 'https://8.8.8.8/dns-query#🚀 节点选择'
-    - 'https://1.1.1.1/dns-query#🚀 节点选择'
-    - 'https://dns.google/dns-query#🚀 节点选择'
-    - 'https://cloudflare-dns.com/dns-query#🚀 节点选择'
+    - 'https://8.8.8.8/dns-query#🚀 默认节点'
+    - 'https://1.1.1.1/dns-query#🚀 默认节点'
+    - 'https://dns.google/dns-query#🚀 默认节点'
+    - 'https://cloudflare-dns.com/dns-query#🚀 默认节点'
 
   # [子块 08.5] Fake-IP 过滤黑名单：内网、系统校时、网游联机、远程软件等直接返回真实 IP
 
@@ -257,7 +257,7 @@ dns:
     - 'host.docker.internal'
 
   # [子块 08.6] 精准 DNS 分流策略（nameserver-policy）
-  # 重要提示：列表中的 #DIRECT / 各业务策略组（#🤖 AI服务、#🎵 TikTok、#🔍 谷歌服务、#▶️ YouTube、#💬 即时通讯、#📸 社交媒体、#🐱 GitHub、#📺 国外媒体、#🏎️ 测速工具、#🚀 节点选择）是 Mihomo 指定的 DNS 出站路由标签，海外解析自动跟随对应策略组当前选中节点
+  # 重要提示：列表中的 #DIRECT / 各业务策略组（#🤖 AI服务、#🎵 TikTok、#🔍 谷歌服务、#▶️ YouTube、#💬 即时通讯、#📸 社交媒体、#🐱 GitHub、#📺 国外媒体、#🏎️ 测速工具、#🚀 默认节点）是 Mihomo 指定的 DNS 出站路由标签，海外解析自动跟随对应策略组当前选中节点
 
   nameserver-policy:
 
@@ -321,35 +321,35 @@ dns:
     'speed.cloudflare.com': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
     '+.fast.com': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
     'rule-set:网速测试服务': ['https://8.8.8.8/dns-query#🏎️ 测速工具', 'https://1.1.1.1/dns-query#🏎️ 测速工具']
-    'guzzoni.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.smoot.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.siri.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'apple-relay.apple.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'www.bing.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'steamcommunity.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.paypal.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.paypalobjects.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.stripe.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.stripe.network': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.wise.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.transferwise.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.arxiv.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.tailscale.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ts.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.browserleaks.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.browserleaks.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ipleak.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ipleak.org': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.dnsleaktest.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.dnscheck.tools': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.whoer.net': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ippure.com': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ping0.cc': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ipcheck.ing': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ip.sb': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.skk.moe': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    '+.ping.pe': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
-    'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'guzzoni.apple.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.smoot.apple.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.siri.apple.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    'apple-relay.apple.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    'www.bing.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    'steamcommunity.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.paypal.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.paypalobjects.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.stripe.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.stripe.network': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.wise.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.transferwise.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.arxiv.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.tailscale.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ts.net': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.browserleaks.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.browserleaks.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ipleak.net': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ipleak.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.dnsleaktest.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.dnscheck.tools': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.whoer.net': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ippure.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ping0.cc': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ipcheck.ing': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ip.sb': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.skk.moe': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.ping.pe': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    'rule-set:常见代理域名': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
 
     # 3. 中国大陆域名、系统探活与国内直连 CDN（直连中国大陆加密 DoH，不外泄国内查询）
 
@@ -401,7 +401,7 @@ dns:
 
     # 4. 海外 IP 检测与混合流媒体规则集（置于中国大陆域名之后，避免混合规则集误伤国内域）
 
-    'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 节点选择', 'https://1.1.1.1/dns-query#🚀 节点选择']
+    'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     'rule-set:国外流媒体合集': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
 
 # 【模块 09】远程规则集定义（rule-providers，共 37 项：100% 二进制 .mrs）
@@ -757,24 +757,10 @@ proxies: []
 proxy-groups:
 
   # [子块 11.1] 顶层总控入口与 24 小时自动容灾调度组
-  # - 🚀 节点选择：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
+  # - 🚀 默认节点：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
   # - 🛡️ 自动容灾：聚合五大核心区最低延迟节点（lazy: false 全天候主动保活容灾）；
   # - 🌐 非港容灾：按 新加坡->日本->美国->台湾 固定优先级故障转移（严格排除香港，主用区存活不跳 IP，专供 🤖 AI服务、🔍 谷歌服务 与 🎵 TikTok 锁区防风控）。
 
-- name: 🚀 节点选择
-  type: select
-  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/proxy-256.png
-  proxies:
-  - 🛡️ 自动容灾
-  - 🌐 非港容灾
-  - 🇭🇰 香港节点
-  - 🇺🇸 美国节点
-  - 🇸🇬 新加坡节点
-  - 🇹🇼 台湾节点
-  - 🇯🇵 日本节点
-  - 🌍 其它节点
-  - 📡 全部节点
-  - 🎯 全球直连
 - name: 🛡️ 自动容灾
   type: url-test
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/failover-256.png
@@ -827,7 +813,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -841,7 +827,7 @@ proxy-groups:
   proxies:
   - 🌐 非港容灾
   - 🛡️ 自动容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
   - 🇺🇸 美国节点
@@ -855,7 +841,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -869,7 +855,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -894,7 +880,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -908,7 +894,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🎯 全球直连
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1069,7 +1055,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -1084,7 +1070,7 @@ proxy-groups:
   - 🎯 全球直连
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -1099,7 +1085,7 @@ proxy-groups:
   - 🎯 全球直连
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -1113,7 +1099,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🎯 全球直连
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1122,6 +1108,20 @@ proxy-groups:
   - 🇯🇵 日本节点
   - 🌍 其它节点
   - 📡 全部节点
+- name: 🚀 默认节点
+  type: select
+  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/proxy-256.png
+  proxies:
+  - 🛡️ 自动容灾
+  - 🌐 非港容灾
+  - 🇭🇰 香港节点
+  - 🇺🇸 美国节点
+  - 🇸🇬 新加坡节点
+  - 🇹🇼 台湾节点
+  - 🇯🇵 日本节点
+  - 🌍 其它节点
+  - 📡 全部节点
+  - 🎯 全球直连
 - name: 🌍 其它节点
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/global-256.png
@@ -1157,7 +1157,7 @@ proxy-groups:
   proxies:
   - 🛡️ 自动容灾
   - 🌐 非港容灾
-  - 🚀 节点选择
+  - 🚀 默认节点
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -1175,17 +1175,17 @@ rules:
 
   # [阶段 1] DoH / DoT 加密 DNS 通道分流（确保境外/境内加密解析流量不互串死锁）
 
-- IP-CIDR,8.8.8.8/32,🚀 节点选择,no-resolve
-- IP-CIDR,8.8.4.4/32,🚀 节点选择,no-resolve
-- IP-CIDR6,2001:4860:4860::8888/128,🚀 节点选择,no-resolve
-- IP-CIDR6,2001:4860:4860::8844/128,🚀 节点选择,no-resolve
-- DOMAIN-SUFFIX,dns.google,🚀 节点选择
-- IP-CIDR,1.1.1.1/32,🚀 节点选择,no-resolve
-- IP-CIDR,1.0.0.1/32,🚀 节点选择,no-resolve
-- IP-CIDR6,2606:4700:4700::1111/128,🚀 节点选择,no-resolve
-- IP-CIDR6,2606:4700:4700::1001/128,🚀 节点选择,no-resolve
-- DOMAIN-SUFFIX,cloudflare-dns.com,🚀 节点选择
-- DOMAIN,one.one.one.one,🚀 节点选择
+- IP-CIDR,8.8.8.8/32,🚀 默认节点,no-resolve
+- IP-CIDR,8.8.4.4/32,🚀 默认节点,no-resolve
+- IP-CIDR6,2001:4860:4860::8888/128,🚀 默认节点,no-resolve
+- IP-CIDR6,2001:4860:4860::8844/128,🚀 默认节点,no-resolve
+- DOMAIN-SUFFIX,dns.google,🚀 默认节点
+- IP-CIDR,1.1.1.1/32,🚀 默认节点,no-resolve
+- IP-CIDR,1.0.0.1/32,🚀 默认节点,no-resolve
+- IP-CIDR6,2606:4700:4700::1111/128,🚀 默认节点,no-resolve
+- IP-CIDR6,2606:4700:4700::1001/128,🚀 默认节点,no-resolve
+- DOMAIN-SUFFIX,cloudflare-dns.com,🚀 默认节点
+- DOMAIN,one.one.one.one,🚀 默认节点
 - IP-CIDR,223.5.5.5/32,🎯 全球直连,no-resolve
 - IP-CIDR,223.6.6.6/32,🎯 全球直连,no-resolve
 - IP-CIDR6,2400:3200::1/128,🎯 全球直连,no-resolve
@@ -1309,9 +1309,9 @@ rules:
 
   # [阶段 6] 高频海外核心服务精准分流（AI / 即时通讯 / 社交 / GitHub / TikTok / 流媒体 / 金融学术 / 测速）
 
-- DOMAIN,www.bing.com,🚀 节点选择
+- DOMAIN,www.bing.com,🚀 默认节点
 - DOMAIN-SUFFIX,copilot.microsoft.com,🤖 AI服务
-- DOMAIN,steamcommunity.com,🚀 节点选择
+- DOMAIN,steamcommunity.com,🚀 默认节点
 - DOMAIN,services.googleapis.cn,🔍 谷歌服务
 - DOMAIN-SUFFIX,googleapis.cn,🔍 谷歌服务
 - DOMAIN-SUFFIX,gstatic.com,🔍 谷歌服务
@@ -1351,16 +1351,16 @@ rules:
 - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,🔍 谷歌服务
 - RULE-SET,谷歌服务域名,🔍 谷歌服务
 - RULE-SET,网速测试服务,🏎️ 测速工具
-- DOMAIN-SUFFIX,paypal.com,🚀 节点选择
-- DOMAIN-SUFFIX,paypalobjects.com,🚀 节点选择
-- DOMAIN-SUFFIX,stripe.com,🚀 节点选择
-- DOMAIN-SUFFIX,stripe.network,🚀 节点选择
-- DOMAIN-SUFFIX,wise.com,🚀 节点选择
-- DOMAIN-SUFFIX,transferwise.com,🚀 节点选择
-- DOMAIN-SUFFIX,arxiv.org,🚀 节点选择
-- DOMAIN-SUFFIX,tailscale.com,🚀 节点选择
-- DOMAIN-SUFFIX,ts.net,🚀 节点选择
-- RULE-SET,常见代理域名,🚀 节点选择
+- DOMAIN-SUFFIX,paypal.com,🚀 默认节点
+- DOMAIN-SUFFIX,paypalobjects.com,🚀 默认节点
+- DOMAIN-SUFFIX,stripe.com,🚀 默认节点
+- DOMAIN-SUFFIX,stripe.network,🚀 默认节点
+- DOMAIN-SUFFIX,wise.com,🚀 默认节点
+- DOMAIN-SUFFIX,transferwise.com,🚀 默认节点
+- DOMAIN-SUFFIX,arxiv.org,🚀 默认节点
+- DOMAIN-SUFFIX,tailscale.com,🚀 默认节点
+- DOMAIN-SUFFIX,ts.net,🚀 默认节点
+- RULE-SET,常见代理域名,🚀 默认节点
 - RULE-SET,苹果服务域名,🍎 苹果服务
 
   # [阶段 7] 中国大陆域名核心直连截断 + 国际游戏 + 微软常规域 + IP 检测与 Sukka 学术直连
@@ -1368,10 +1368,10 @@ rules:
 - RULE-SET,中国大陆域名,🎯 全球直连
 - RULE-SET,国际游戏平台,🎮 游戏平台
 - RULE-SET,微软服务域名,🎯 全球直连
-- DOMAIN-SUFFIX,ipleak.org,🚀 节点选择
-- DOMAIN-SUFFIX,skk.moe,🚀 节点选择
-- DOMAIN-SUFFIX,ping.pe,🚀 节点选择
-- RULE-SET,IP归属地检测,🚀 节点选择
+- DOMAIN-SUFFIX,ipleak.org,🚀 默认节点
+- DOMAIN-SUFFIX,skk.moe,🚀 默认节点
+- DOMAIN-SUFFIX,ping.pe,🚀 默认节点
+- RULE-SET,IP归属地检测,🚀 默认节点
 - RULE-SET,Sukka直连规则,🎯 全球直连
 - OR,((DOMAIN-KEYWORD,cnki.net),(DOMAIN-KEYWORD,deepdyve),(DOMAIN-KEYWORD,els-cdn),(DOMAIN-KEYWORD,elsevier),(DOMAIN-KEYWORD,pkulaw),(DOMAIN-KEYWORD,readcube),(DOMAIN-KEYWORD,sciencedirect),(DOMAIN-KEYWORD,wanfangdata),(DOMAIN-KEYWORD,westlawchina)),🎯 全球直连
 
