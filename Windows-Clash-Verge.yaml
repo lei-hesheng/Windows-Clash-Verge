@@ -802,7 +802,7 @@ proxy-groups:
   interval: 600
   timeout: 3000
   max-failed-times: 2
-  lazy: false
+  lazy: true
   proxies:
     - 🇭🇰 香港自动
     - 🇸🇬 新加坡自动
@@ -1048,7 +1048,7 @@ proxy-groups:
   tolerance: 50
   timeout: 3000
   max-failed-times: 2
-  lazy: false
+  lazy: true
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
@@ -1075,7 +1075,7 @@ proxy-groups:
   tolerance: 50
   timeout: 3000
   max-failed-times: 2
-  lazy: false
+  lazy: true
   empty-fallback: REJECT
   include-all-proxies: true
   include-all-providers: true
