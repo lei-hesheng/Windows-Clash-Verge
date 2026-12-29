@@ -756,18 +756,16 @@ proxies: []
 
 proxy-groups:
 
-  # [子块 11.1] 顶层总控入口与 24 小时自动容灾 / 稳态故障转移调度组
+  # [子块 11.1] 顶层总控入口与 24 小时自动容灾调度组
   # - 🚀 节点选择：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
   # - 🛡️ 自动容灾：聚合五大核心区最低延迟节点（lazy: false 全天候主动保活容灾）；
-  # - 🛡️ 稳态容灾（隐藏）：按 港->新->日->台->美 固定优先级故障转移，主区不断绝不跳 IP；
-  # - 🌐 非港容灾：按 新加坡->日本->美国->台湾 固定优先级故障转移（严格排除香港，主用区存活不跳 IP，专供 🤖 AI服务 与 🎵 TikTok 锁区防风控）。
+  # - 🌐 非港容灾：按 新加坡->日本->美国->台湾 固定优先级故障转移（严格排除香港，主用区存活不跳 IP，专供 🤖 AI服务、🔍 谷歌服务 与 🎵 TikTok 锁区防风控）。
 
 - name: 🚀 节点选择
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/proxy-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -793,22 +791,6 @@ proxy-groups:
     - 🇸🇬 新加坡自动
     - 🇹🇼 台湾自动
     - 🇯🇵 日本自动
-- name: 🛡️ 稳态容灾
-  type: fallback
-  hidden: true
-  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/failover-256.png
-  url: http://www.gstatic.com/generate_204
-  expected-status: 204
-  interval: 600
-  timeout: 3000
-  max-failed-times: 2
-  lazy: true
-  proxies:
-    - 🇭🇰 香港自动
-    - 🇸🇬 新加坡自动
-    - 🇯🇵 日本自动
-    - 🇹🇼 台湾自动
-    - 🇺🇸 美国自动
 - name: 🌐 非港容灾
   type: fallback
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/failover-nonhk-256.png
@@ -826,7 +808,7 @@ proxy-groups:
 
   # [子块 11.2] 高频海外业务分流组
   # - 🤖 AI服务 与 🎵 TikTok 默认首选 🌐 非港容灾（新加坡->日本->美国->台湾固定优先级锁区容灾，严格不含香港）；
-  # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动切至 🛡️ 稳态容灾 / 非港容灾 / 任一地区或单节点。
+  # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动切至 🌐 非港容灾 / 任一地区或单节点。
 
 - name: 🤖 AI服务
   type: select
@@ -844,7 +826,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/im-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -860,7 +841,6 @@ proxy-groups:
   proxies:
   - 🌐 非港容灾
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🚀 节点选择
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
@@ -874,7 +854,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/youtube-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -889,7 +868,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/social-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -915,7 +893,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/github-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -930,7 +907,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/final-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🎯 全球直连
@@ -1092,7 +1068,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/foreign_media-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -1108,7 +1083,6 @@ proxy-groups:
   proxies:
   - 🎯 全球直连
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -1124,7 +1098,6 @@ proxy-groups:
   proxies:
   - 🎯 全球直连
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
@@ -1139,7 +1112,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/speedtest-256.png
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🎯 全球直连
@@ -1184,7 +1156,6 @@ proxy-groups:
   exclude-filter: '(?i)❌|禁止|更新订阅|自动选择|美国组|到期|剩余|流量|官网|套餐|重置|网址|失联|维护|故障|通知|试用|实验'
   proxies:
   - 🛡️ 自动容灾
-  - 🛡️ 稳态容灾
   - 🌐 非港容灾
   - 🚀 节点选择
   - 🇭🇰 香港节点
