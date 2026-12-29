@@ -2,6 +2,15 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-29] 彻底移除 `lei-hesheng/zhouxingxing` 上游引用，转为纯开源规则独立维护
+
+- **解除上游耦合**：移除 [`.github/upstream-sync.json`](./.github/upstream-sync.json) 与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)，清理 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 顶部 `# Source:` 及 [`README.md`](./README.md) 中全部 `lei-hesheng/zhouxingxing` 引用。
+- **规则集路径规范化与开源来源确认**：将 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 6 项自编译 `.mrs` 本地缓存路径由 `./ruleset/zhouxingxing_*.mrs` 重命名为 `./ruleset/wcv_*.mrs`；全部 `36` 项规则集 100% 源自公开开源项目（`MetaCubeX/meta-rules-dat`、`TG-Twilight/AWAvenue-Ads-Rule`、`VirgilClyne/GetSomeFries`、`Sukka Ruleset`），零依赖私有上游仓库。
+
+## [2026-12-29] 合并 `🌐 非港稳态` 与 `🌐 非港容灾` 为单一固定优先级容灾组
+
+- **合并非港容灾策略组**：移除隐藏的 `🌐 非港稳态`，将可见的 `🌐 非港容灾` 统一改为 `type: fallback` 固定优先级故障转移组，按 **`🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动` → `🇹🇼 台湾自动`** 顺序调度（`🤖 AI服务` 与 `🎵 TikTok` 均默认首选 `🌐 非港容灾`，手动地区顺序同步保持 `🇸🇬 新加坡节点` → `🇯🇵 日本节点` → `🇺🇸 美国节点` → `🇹🇼 台湾节点`），同步清理各策略组中的冗余 `🌐 非港稳态` 选项并更新 [`README.md`](./README.md)。
+
 ## [2026-12-27] DNS 分流按业务跟随对应策略组所选节点出站
 
 - **海外 DoH 解析全量按业务跟随策略组节点（严格对齐分流优先级，消除跨区串线）**：

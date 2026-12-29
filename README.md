@@ -16,7 +16,7 @@
 
 ## 一、项目定位与核心特性
 
-`Windows-Clash-Verge` 是基于上游 Stash 配置母本 [`lei-hesheng/zhouxingxing`](https://github.com/lei-hesheng/zhouxingxing) 完整复刻并深度适配 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 的开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**）：
+`Windows-Clash-Verge` 是面向 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 独立维护的高性能开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**，全部规则均源自公开开源规则集项目）：
 
 - **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 100% 二进制 `.mrs` 全自动编译**
   - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka 的 HTTPDNS / PCDN / 遥测 / 直连 / AI 语音 IP 规则为本仓库 `mrs/` 下的 `6` 枚精选 `.mrs`（`43,100 B` 缩减至 `5,578 B`，体积直降 `87.1%`），并去除原 `AI语音IP段` 中的 `IP-ASN,399358`（已由 Stage 6 Anthropic CIDR 覆盖），彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
@@ -29,7 +29,7 @@
   - **Windows TUN 严格路由与 Sniffer**：内置 `tun`（`stack: mixed`、`strict-route: true`、`mtu: 1500`、`disable-icmp-forwarding: false`、`dns-hijack: [any:53, tcp://any:53]` 及可选 `route-exclude-address` 注释模板）与 `sniffer`（`force-dns-mapping: true`、`parse-pure-ip: true`、全局 `override-destination: false`、HTTP 开启重写），配合 `profile.store-selected` 与 `profile.store-fake-ip` 持久化，确保 Windows 多网卡下 DNS 与流量不旁路泄露。
 - **🔋 36 项远程规则错峰更新 + 上游云端自主同步**
   - 全部 `36` 个 `rule-providers`（`100%` 二进制 `.mrs`）的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布（任意相邻间隔 `>= 8` 小时），避免集中拉取引发更新超时或限流。
-  - 仓库内置 GitHub Actions **每周全自动重编 `.mrs` 并验证推送**（`update-mrs.yml`）与 **每日上游 `zhouxingxing` 更新巡检**（`sync-upstream.yml`），实现上游数据源云端自主同步更新、配置改动自动感知与校验全绿拦截。
+  - 仓库内置 GitHub Actions **每周全自动重编 `.mrs` 并验证推送**（`update-mrs.yml`）与 **推送/定期全量校验**（`validate.yml`），实现开源上游数据源云端自主同步更新与校验全绿拦截。
 - **🎯 纯净占位与现代协议支持**
   - 模板保持 `proxies: []` 纯净结构，预留本地直填与 `proxy-providers` 两种接入方式；兼容 Mihomo 现代协议（AnyTLS、VLESS Reality、Hysteria2、TUIC 等）、`client-fingerprint` 与 `dialer-proxy` 链式代理落地。
 
@@ -71,11 +71,9 @@ Windows-Clash-Verge/
 ├── scripts/
 │   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本
 ├── .github/
-│   ├── upstream-sync.json             # 上游 lei-hesheng/zhouxingxing 已同步 commit 基线记录
 │   └── workflows/
 │       ├── validate.yml               # 自动校验 Mihomo 语法与 36 项规则/图标存活
-│       ├── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
-│       └── sync-upstream.yml          # 每日自动巡检上游 zhouxingxing 更新并创建追踪 Issue
+│       └── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
 ├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
 ├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md                       # 桌面端适配与优化变更记录
@@ -205,17 +203,16 @@ proxies:
 
 | 策略组 | 类型 | 测速 / 筛选机制 | 说明与默认倾向 |
 | :--- | :--- | :--- | :--- |
-| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，可选 `🛡️ 稳态容灾` / `🌐 非港容灾` / `🌐 非港稳态`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，支持一键切至防切 IP 的 `fallback` 稳态容灾、非港组或单区/单节点；海外 DoH DNS 与通用规则跟随本组 |
+| `🚀 节点选择` | `select` | 手选总控（默认 `🛡️ 自动容灾`，可选 `🛡️ 稳态容灾` / `🌐 非港容灾`） | 顶层总控入口：默认走 `🛡️ 自动容灾`，支持一键切至防切 IP 的 `fallback` 稳态容灾、非港容灾或单区/单节点；海外 DoH DNS 与通用规则跟随本组 |
 | `🛡️ 自动容灾` | `url-test` | `interval: 600s` · `tolerance: 50ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **仅展示五大核心区最低延迟节点**（`🇭🇰 香港自动` / `🇺🇸 美国自动` / `🇸🇬 新加坡自动` / `🇹🇼 台湾自动` / `🇯🇵 日本自动`，每区底层 `url-test` 自动屏蔽 `>=1.5x` 高倍率、实验与信息节点，并配置 `empty-fallback: REJECT` 防止冷启动 `DIRECT` 泄漏），实现 24 小时长稳按需自动容灾；所有常规业务组默认首选 |
 | `🛡️ 稳态容灾` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **固定优先级故障转移组**（`🇭🇰 香港自动` → `🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇹🇼 台湾自动` → `🇺🇸 美国自动`）：只要主区在线绝不因延迟抖动跳转 IP，仅在故障不可用时顺延切换；可在 `🚀 节点选择` 与常规业务组按需选用 |
-| `🌐 非港容灾` | `url-test` | `interval: 600s` · `tolerance: 100ms` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港四大核心区最低延迟容灾组**（`🇸🇬 新加坡自动` / `🇯🇵 日本自动` / `🇺🇸 美国自动` / `🇹🇼 台湾自动`，严格排除香港，容差提高至 `100ms` 抑制跨区抖动）；供 `🎵 TikTok` 默认首选 |
-| `🌐 非港稳态` | `fallback`（隐藏） | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港固定优先级锁区故障转移组**（`🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动` → `🇹🇼 台湾自动`，严格排除香港）：规避台湾跨区 IP 被 Google 误判为 `HKG`，且主用区存活时不跳转 IP，供 `🤖 AI服务`（Gemini / Claude / ChatGPT）默认首选 |
-| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港稳态`，含 `🌐 非港容灾` / 新 / 日 / 美 / 台 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组 |
+| `🌐 非港容灾` | `fallback` | `interval: 600s` · `timeout: 3000ms` · `max-failed-times: 2` · `expected-status: 204` · `lazy: false` | **非港固定优先级锁区故障转移组**（`🇸🇬 新加坡自动` → `🇯🇵 日本自动` → `🇺🇸 美国自动` → `🇹🇼 台湾自动`，严格排除香港）：主用区存活时不跳 IP，规避台湾跨区 IP 被 Google 误判为 `HKG`，供 `🤖 AI服务` 与 `🎵 TikTok` 默认首选 |
+| `🤖 AI服务` | `select` | 手选（默认 `🌐 非港容灾`，含 新 / 日 / 美 / 台 / 其它 / 全部） | 覆盖 OpenAI/ChatGPT、Claude、Gemini/Antigravity、Apple Intelligence、OpenRouter 等；严格不含香港节点与含港容灾组 |
 | `💬 即时通讯` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Telegram（含 IP 段与语音 UDP）、Discord（含语音 UDP）、WhatsApp 等海外通讯工具 |
 | `🔍 谷歌服务` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | Google Search、Google Play、Firebase、`services.googleapis.cn` 与 Google IP 段 |
 | `▶️ YouTube` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | YouTube 主站、音频、CDN 与相关媒体播放 |
 | `📸 社交媒体` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | X (Twitter)、Instagram、Facebook、Reddit、Threads 等 |
-| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含 `🌐 非港稳态` / 新 / 日 / 美 / 台 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组 |
+| `🎵 TikTok` | `select` | 手选（默认 `🌐 非港容灾`，含 新 / 日 / 美 / 台 / 其它 / 全部） | TikTok 专用分流组；严格不含香港节点与含港容灾组 |
 | `🐱 GitHub` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 5 地区 / 其它 / 全部） | GitHub 主站、Raw、Releases 与 GitHub API |
 | `🐟 漏网之鱼` | `select` | 手选（默认 `🛡️ 自动容灾`，含稳态容灾 / 非港容灾 / 节点选择 / 直连 / 5 地区 / 其它 / 全部） | 未被前置规则、CN 域名及中国大陆 IP 段匹配的最终兜底流量 |
 | `🇭🇰 香港节点` | `select` | 首项 `🇭🇰 香港自动`（`hidden: true`、`expected-status: 204`、`max-failed-times: 2`、`tolerance: 50ms`，排除 `>=1.5x` 与 `Direct/Reject`）+ 全部香港节点 | 默认自动选 1x 低倍率香港最低延迟节点，同时支持手动固定任意单个香港节点（含家宽倍率） |
@@ -287,7 +284,7 @@ proxies:
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一与内存优化**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标统一优化为 **`256×256` 无损 2×2 面积积分（BOX）RGBA** 圆角卡片 PNG（既避免 Sinc 振铃与 PNG8 渐变色带，又将客户端 WebView2 解码位图/显存占用从 `24.00 MiB` 降至 **`6.00 MiB`（`-75.0%`）**、磁盘缓存体积从 `564,734 B` 降至 **`273,881 B`（`-51.5%`）**；采用 `*-256.png` 文件名彻底绕过 Clash Verge 仅按末段文件名命中的本地旧缓存并清理旧版图标）。
 7. **100% 二进制 `.mrs` 编译与免 `Country.mmdb` / `ASN.mmdb` 加载**：通过 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 将全部上游 `classical` 规则集去重编译为 `mrs/*.mrs`（`43,100 B` → `5,578 B`，`-87.1%`），并移除已被 Stage 6 Anthropic CIDR（`160.79.104.0/21` 与 `2607:6bc0::/32`）覆盖的 `IP-ASN,399358` 以及被 `microsoft.mrs` 100% 覆盖的 `微软国内CDN`；全配置实现 **`36/36 = 100%` 二进制 `.mrs`**，彻底摆脱运行时加载 `Country.mmdb` 与 `ASN.mmdb`，并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
-8. **24 小时抗泄露加固与云端自主更新闭环**：吸收上游 `24h` 加固补丁（HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`），并保留 Windows 专属增强（`🛡️ 稳态容灾`/`🌐 非港稳态`与 Stage 6 PayPal/Stripe/Wise/arXiv 直达）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周重编 `.mrs` 并过 `mihomo -t` 后直推 `main`）与 [`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml)（每日自动巡检上游 `zhouxingxing` 更新并开 Issue 追踪），实现规则与配置的无人值守自主同步。
+8. **24 小时抗泄露加固与云端自主更新闭环**：整合 HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`，并保留 Windows 专属增强（`🛡️ 稳态容灾`、`🌐 非港容灾` 固定优先级锁区与 Stage 6 PayPal/Stripe/Wise/arXiv 直达）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周从开源规则源重编 `.mrs` 并过 `mihomo -t` 后直推 `main`），实现规则集的无人值守自主同步。
 
 ---
 
@@ -295,8 +292,7 @@ proxies:
 
 本配置模板的规则体系、分流数据、客户端生态与矢量图标资产得益于以下优秀的开源项目与维护者，特此致谢：
 
-### 1. 配置母本与生态支撑
-- **[lei-hesheng/zhouxingxing](https://github.com/lei-hesheng/zhouxingxing)** — 上游 Stash 配置母本（8 阶段分流漏斗设计、策略组架构、100% `.mrs` 编译流水线与规则编排体系来源）
+### 1. 内核与生态支撑
 - **[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)** — 高性能 Clash.Meta / Mihomo 代理内核（提供 `.mrs` Radix Trie 规则引擎、Fake-IP、DNS 分流、TUN 严格路由与现代代理协议支持）
 - **[clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)** — Windows 端 Clash Verge Rev 客户端与扩展配置（Merge）运行载体
 - **[Stash](https://stash.ws/)**（[官方文档](https://stash.wiki/)）— 上游配置原始目标平台与分流语法生态参考

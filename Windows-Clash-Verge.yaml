@@ -1,6 +1,5 @@
 #SUBSCRIBED https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-Clash-Verge.yaml
 # Adapted for Windows Clash Verge Rev (Mihomo / Clash.Meta)
-# Source: https://raw.githubusercontent.com/lei-hesheng/zhouxingxing/main/zhouxingxing.yaml
 
 # 【模块 01】全局运行基础参数、协商缓存与 24 小时保活设置
 # 说明：启用并发建连、统一延迟测算、HTTP ETag 增量更新、客户端 UA 与严格进程匹配，防止长连接被 NAT 切断。
@@ -435,28 +434,28 @@ rule-providers:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/httpdns.mrs
-    path: ./ruleset/zhouxingxing_httpdns.mrs
+    path: ./ruleset/wcv_httpdns.mrs
     interval: 201600
   HTTPDNS拦截IP:
     type: http
     behavior: ipcidr
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/httpdns_ip.mrs
-    path: ./ruleset/zhouxingxing_httpdns_ip.mrs
+    path: ./ruleset/wcv_httpdns_ip.mrs
     interval: 979200
   PCDN拦截:
     type: http
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/pcdn.mrs
-    path: ./ruleset/zhouxingxing_pcdn.mrs
+    path: ./ruleset/wcv_pcdn.mrs
     interval: 316800
   遥测丢弃:
     type: http
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/telemetry.mrs
-    path: ./ruleset/zhouxingxing_telemetry.mrs
+    path: ./ruleset/wcv_telemetry.mrs
     interval: 921600
   苹果国内CDN:
     type: http
@@ -470,14 +469,14 @@ rule-providers:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/sukka_direct.mrs
-    path: ./ruleset/zhouxingxing_sukka_direct.mrs
+    path: ./ruleset/wcv_sukka_direct.mrs
     interval: 259200
   AI语音IP段:
     type: http
     behavior: ipcidr
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_voice_ip.mrs
-    path: ./ruleset/zhouxingxing_ai_voice_ip.mrs
+    path: ./ruleset/wcv_ai_voice_ip.mrs
     interval: 172800
 
   # [子块 09.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
@@ -759,8 +758,7 @@ proxy-groups:
   # - 🚀 节点选择：总控入口（默认走 🛡️ 自动容灾），海外通用 DoH 与常规规则跟随本组；
   # - 🛡️ 自动容灾：聚合五大核心区最低延迟节点（lazy: false 全天候主动保活容灾）；
   # - 🛡️ 稳态容灾（隐藏）：按 港->新->日->台->美 固定优先级故障转移，主区不断绝不跳 IP；
-  # - 🌐 非港容灾：新/日/美/台四区最低延迟容灾（tolerance: 100 抑制跨区抖动，严格排除香港，专供 TikTok）；
-  # - 🌐 非港稳态（隐藏）：按 新->日->美->台 固定优先级故障转移（优先避开易被 Google 判为 HKG 的台湾跨区 IP，专供 🤖 AI服务 锁区防风控）。
+  # - 🌐 非港容灾：按 新加坡->日本->美国->台湾 固定优先级故障转移（严格排除香港，主用区存活不跳 IP，专供 🤖 AI服务 与 🎵 TikTok 锁区防风控）。
 
 - name: 🚀 节点选择
   type: select
@@ -769,7 +767,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
   - 🇸🇬 新加坡节点
@@ -811,23 +808,7 @@ proxy-groups:
     - 🇹🇼 台湾自动
     - 🇺🇸 美国自动
 - name: 🌐 非港容灾
-  type: url-test
-  icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/failover-nonhk-256.png
-  url: http://www.gstatic.com/generate_204
-  expected-status: 204
-  interval: 600
-  tolerance: 100
-  timeout: 3000
-  max-failed-times: 2
-  lazy: false
-  proxies:
-    - 🇸🇬 新加坡自动
-    - 🇯🇵 日本自动
-    - 🇺🇸 美国自动
-    - 🇹🇼 台湾自动
-- name: 🌐 非港稳态
   type: fallback
-  hidden: true
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/failover-nonhk-256.png
   url: http://www.gstatic.com/generate_204
   expected-status: 204
@@ -842,15 +823,13 @@ proxy-groups:
     - 🇹🇼 台湾自动
 
   # [子块 11.2] 高频海外业务分流组
-  # - 🤖 AI服务 默认首选 🌐 非港稳态（新加坡->日本->美国->台湾锁区防风控且防台湾 IP 被 Google 误判 HKG）；
-  # - 🎵 TikTok 默认首选 🌐 非港容灾，二者列表均严格不含香港；
+  # - 🤖 AI服务 与 🎵 TikTok 默认首选 🌐 非港容灾（新加坡->日本->美国->台湾固定优先级锁区容灾，严格不含香港）；
   # - 其余业务组默认首选 🛡️ 自动容灾，并支持随时手动切至 🛡️ 稳态容灾 / 非港容灾 / 任一地区或单节点。
 
 - name: 🤖 AI服务
   type: select
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/ai-256.png
   proxies:
-  - 🌐 非港稳态
   - 🌐 非港容灾
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
@@ -865,7 +844,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -881,7 +859,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -897,7 +874,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -913,7 +889,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -927,7 +902,6 @@ proxy-groups:
   icon: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/icons/tiktok-256.png
   proxies:
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🇸🇬 新加坡节点
   - 🇯🇵 日本节点
   - 🇺🇸 美国节点
@@ -941,7 +915,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -957,7 +930,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
@@ -1120,7 +1092,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1137,7 +1108,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1154,7 +1124,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
@@ -1170,7 +1139,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🎯 全球直连
   - 🇭🇰 香港节点
@@ -1216,7 +1184,6 @@ proxy-groups:
   - 🛡️ 自动容灾
   - 🛡️ 稳态容灾
   - 🌐 非港容灾
-  - 🌐 非港稳态
   - 🚀 节点选择
   - 🇭🇰 香港节点
   - 🇺🇸 美国节点
