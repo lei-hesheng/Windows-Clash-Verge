@@ -8,7 +8,8 @@ on:
     branches:
       - main
   schedule:
-    - cron: '0 2 * * 1'
+    # 每日北京时间 02:17（UTC 18:17）自动巡检配置语法与全部规则/图标存活
+    - cron: '17 18 * * *'
   workflow_dispatch:
 
 permissions:

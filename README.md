@@ -30,7 +30,7 @@
 - **🔋 36 项远程规则错峰更新 + 分级冷启动加速 + 云端自主同步**
   - 全部 `36` 个 `rule-providers`（`100%` 二进制 `.mrs`）的 `interval` 从 `86400s`（1 天）到 `1209600s`（14 天）错峰分布（任意相邻间隔 `>= 8` 小时），避免集中拉取引发更新超时或限流。
   - 核心容灾与主力区（`🛡️ 自动容灾`、`🌐 非港容灾`、`🇭🇰 香港自动`、`🇸🇬 新加坡自动`、`🇯🇵 日本自动`）保持 `lazy: false` 7×24 小时主动探活，低频备用区（`🇹🇼 台湾自动`、`🇺🇸 美国自动`）启用 `lazy: true` 惰性测速以加快冷启动与重载速度。
-  - 仓库内置 GitHub Actions **每周全自动重编 `.mrs` 并验证推送**（`update-mrs.yml`）与 **推送/定期全量校验**（`validate.yml`），实现开源上游数据源云端自主同步更新与校验全绿拦截。
+  - 仓库内置 GitHub Actions **每日凌晨 01:17（UTC+8）全自动重编 `.mrs` 并验证推送**（`update-mrs.yml`）与 **每日凌晨 02:17（UTC+8）及推送全量校验**（`validate.yml`），实现开源上游数据源云端自主同步更新与校验全绿拦截。
 - **🎯 纯净占位与现代协议支持**
   - 模板保持 `proxies: []` 纯净结构，预留本地直填与 `proxy-providers` 两种接入方式；兼容 Mihomo 现代协议（AnyTLS、VLESS Reality、Hysteria2、TUIC 等）、`client-fingerprint` 与 `dialer-proxy` 链式代理落地。
 
@@ -73,8 +73,8 @@ Windows-Clash-Verge/
 │   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本
 ├── .github/
 │   └── workflows/
-│       ├── validate.yml               # 自动校验 Mihomo 语法与 36 项规则/图标存活
-│       └── update-mrs.yml             # 每周全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
+│       ├── validate.yml               # 每日 02:17 (UTC+8) 及推送自动校验 Mihomo 语法与 36 项规则/图标存活
+│       └── update-mrs.yml             # 每日 01:17 (UTC+8) 全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
 ├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
 ├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md                       # 桌面端适配与优化变更记录
