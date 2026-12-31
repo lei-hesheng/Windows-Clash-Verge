@@ -243,6 +243,7 @@ proxies:
 | `AI国际域名` | MetaCubeX | `domain` / `mrs` | `230400s` (2.7 天) | 国际主流生成式 AI 域名 |
 | `Sukka直连规则` | Sukka（自编译 `mrs`） | `domain` / `mrs` | `259200s` (3 天) | 高频 CDN 与国内服务补充直连（剔除无效非 Windows 进程规则及重复项） |
 | `苹果国内CDN` | MetaCubeX (`apple-cn`) | `domain` / `mrs` | `288000s` (3.3 天) | Apple 国内分发节点高速直连（二进制 `.mrs`，全量覆盖原列表） |
+| `AI扩展域名` | Sukka + 精选开源 AI（自编译 `mrs`） | `domain` / `mrs` | `316800s` (3.7 天) | 自动去重合并 Sukka 与 21 项主流海外 AI 扩展域名，每周云端自动重编 |
 | `常见代理域名` | MetaCubeX (`gfw`) | `domain` / `mrs` | `345600s` (4 天) | 常见受限海外域名（位于 `中国大陆域名` 之前保底代理） |
 | `中国大陆域名` | MetaCubeX (`cn`) | `domain` / `mrs` | `374400s` (4.3 天) | 核心国内域名集（中段提前截断大多数国内流量） |
 | `中国大陆IP段` | MetaCubeX (`geoip/cn`) | `ipcidr` / `mrs` | `403200s` (4.7 天) | 国内 IP 段兜底直连与 QUIC 豁免（全 `no-resolve`） |
@@ -267,7 +268,6 @@ proxies:
 | `苹果智能AI` | MetaCubeX | `domain` / `mrs` | `950400s` (11 天) | Apple Intelligence 相关 AI 服务域名 |
 | `HTTPDNS拦截IP` | VirgilClyne（自编译 `mrs`） | `ipcidr` / `mrs` | `979200s` (11.3 天) | 拦截 HTTPDNS 直连 IPv4/IPv6（`,no-resolve`） |
 | `AppleTV流媒体` | MetaCubeX | `domain` / `mrs` | `1008000s` (11.7 天) | Apple TV+ 流媒体相关域名 |
-| `AI扩展域名` | Sukka + 精选开源 AI（自编译 `mrs`） | `domain` / `mrs` | `1036800s` (12 天) | 自动去重合并 Sukka 与 21 项主流海外 AI 扩展域名，每周云端自动重编 |
 | `BT下载Tracker` | MetaCubeX | `domain` / `mrs` | `1065600s` (12.3 天) | 公共 BT Tracker 列表直连（避免 P2P 耗尽机场流量） |
 | `NTP授时服务` | MetaCubeX | `domain` / `mrs` | `1123200s` (13 天) | 系统时钟同步服务器直连 |
 | `局域网IP段` | MetaCubeX (`geoip/private`) | `ipcidr` / `mrs` | `1180800s` (13.7 天) | 全量 28 条私有与保留 IP 段直连（免加载 `Country.mmdb`，搭配内联 13 条 CIDR 离线兜底） |

@@ -506,7 +506,7 @@ rule-providers:
     format: mrs
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_extra.mrs
     path: ./ruleset/wcv_ai_extra.mrs
-    interval: 1036800
+    interval: 316800
 
   # [子块 09.3] MetaCubeX 核心业务、内网、大陆与 AWAvenue 去广告（全二进制 .mrs）
 
