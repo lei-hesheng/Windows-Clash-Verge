@@ -301,7 +301,7 @@ proxies:
 - **[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)** — 提供 `29` 项直连二进制 `.mrs` 规则集（含 `apple-cn.mrs`、`geoip/private.mrs`、`geoip/cn.mrs` 等）与 `httpdns.list` / `category-ai-!cn.list` 数据源及 `geox-url` 数据库
 - **[Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/)** / **[SukkaW/Surge](https://github.com/SukkaW/Surge)** — 提供 `PCDN拦截`、`遥测丢弃`、`Sukka直连规则`、`AI语音IP段` 与 `ai.txt` 原始数据源及规则分流参考
 - **[VirgilClyne/GetSomeFries](https://github.com/VirgilClyne/GetSomeFries)** — 提供 `HTTPDNS.Block.yaml` 域名与 IP 屏蔽数据源
-- **[AdguardTeam/FiltersRegistry](https://github.com/AdguardTeam/FiltersRegistry)** — 提供 AdGuard 中文浏览器规则（`filter_224_Chinese`），自动提取纯域名拦截规则去重并入 `mrs/reject_domain.mrs`
+- **[AdguardTeam/FiltersRegistry](https://github.com/AdguardTeam/FiltersRegistry)** — 提供 AdGuard 中文浏览器规则（`filter_224_Chinese`），自动提取纯域名拦截规则去重并入 `mrs/ads_extra.mrs`
 - **[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)** — 提供高精准度「秋风去广告」`.mrs` 规则，专注拦截国内常用 App 开屏广告与内置追踪 SDK
 - **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为上游国内 Apple / Microsoft CDN 等列表提供基础域名数据源
 

@@ -462,22 +462,22 @@ rule-providers:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/reject_domain.mrs
-    path: ./ruleset/wcv_reject_domain.mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_extra.mrs
+    path: ./ruleset/wcv_ads_extra.mrs
     interval: 201600
   HTTPDNS拦截IP:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/httpdns_ip.mrs
-    path: ./ruleset/wcv_httpdns_ip.mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_httpdns_ip.mrs
+    path: ./ruleset/wcv_ads_httpdns_ip.mrs
     interval: 979200
   遥测丢弃:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/telemetry.mrs
-    path: ./ruleset/wcv_telemetry.mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_telemetry.mrs
+    path: ./ruleset/wcv_ads_telemetry.mrs
     interval: 921600
   苹果国内CDN:
     type: http
@@ -490,8 +490,8 @@ rule-providers:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/sukka_direct.mrs
-    path: ./ruleset/wcv_sukka_direct.mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/direct_extra.mrs
+    path: ./ruleset/wcv_direct_extra.mrs
     interval: 259200
   AI语音IP段:
     type: http

@@ -443,10 +443,10 @@ def build_all(
     assert len(ai_extra_list) >= 10
 
     outputs = {
-        "reject_domain.mrs": encode_mrs_domain(reject_dom_list),
-        "httpdns_ip.mrs": encode_mrs_ipcidr(httpdns_ips),
-        "telemetry.mrs": encode_mrs_domain(tel_dom_list),
-        "sukka_direct.mrs": encode_mrs_domain(dir_dom_list),
+        "ads_extra.mrs": encode_mrs_domain(reject_dom_list),
+        "ads_httpdns_ip.mrs": encode_mrs_ipcidr(httpdns_ips),
+        "ads_telemetry.mrs": encode_mrs_domain(tel_dom_list),
+        "direct_extra.mrs": encode_mrs_domain(dir_dom_list),
         "ai_voice_ip.mrs": encode_mrs_ipcidr(ai_ips),
         "ai_extra.mrs": encode_mrs_domain(ai_extra_list),
     }

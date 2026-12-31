@@ -2,6 +2,10 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-31] 统一 `mrs/*.mrs` 命名规范（`<分类>_<用途>.mrs`）
+
+- **统一自编译规则集命名**：将 `mrs/` 下 6 枚自编译二进制规则集统一规范为 `<分类>_<用途>.mrs` 风格：`reject_domain.mrs` → **`ads_extra.mrs`**、`httpdns_ip.mrs` → **`ads_httpdns_ip.mrs`**、`telemetry.mrs` → **`ads_telemetry.mrs`**、`sukka_direct.mrs` → **`direct_extra.mrs`**（与 `ai_extra.mrs`、`ai_voice_ip.mrs` 保持一致），同步更新 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) URL 与 `./ruleset/wcv_*.mrs` 本地缓存路径、[`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 与 [`README.md`](./README.md)。
+
 ## [2026-12-31] 接入 AdGuard 中文浏览器规则并合并至 `mrs/reject_domain.mrs`
 
 - **合并 AdGuard 中文规则（`filter_224_Chinese`）**：在 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中接入 `AdguardTeam/FiltersRegistry` 官方 `filter_224_Chinese`，提取纯域名拦截条目（排除 `@@` 例外、已覆盖广告域及私有/系统/苹果/微软等白名单前缀），与原 HTTPDNS / PCDN 域名合并编译进单一二进制 `mrs/reject_domain.mrs`，随 `update-mrs.yml` 每日 01:17 自动重编同步；同步将 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) Stage 3 中的 `HTTPDNS与PCDN拦截` 更名为 `去广告扩展规则`（统一走 `🚫 广告拦截`）并更新 [`README.md`](./README.md)。
