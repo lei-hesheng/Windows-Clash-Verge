@@ -2,6 +2,15 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-31] 补充中国大陆直连网盘域名与境外热门软件精准分流
+
+- **补充中国大陆直连域名**：经实测核查 `geosite/cn.mrs`（108,628 项）与 `sukka_direct.mrs` 已覆盖 DeepSeek/豆包/Kimi/智谱/阿里/飞书/小红书/抖音等主流国内服务，本次在 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) Stage 5 与 `dns.nameserver-policy`（`#DIRECT`）进一步补齐常用国内网盘直连域（`123pan.com`、`123pan.cn`、`lanzoui.com`、`lanzoux.com`、`lanzn.com`）。
+- **补齐境外热门软件分流与 DNS 跟随**：对照 `MetaCubeX` 规则集排查缺口，同步在 Stage 6 与 `dns.nameserver-policy` 补齐：
+  - `💬 即时通讯`：`kakao.com`
+  - `📸 社交媒体`：`reddit.com`、`redd.it`、`redditstatic.com`、`redditmedia.com`、`pinterest.com`、`pinimg.com`、`tumblr.com`、`quora.com`
+  - `📺 国外媒体`：`bilibili.tv`、`paramountplus.com`、`peacocktv.com`、`plex.tv`
+  - `🚀 默认节点`（开发/效率软件）：`notion.so`、`notion.site`、`figma.com`、`linear.app`、`vercel.com`、`supabase.com`、`supabase.co`、`brew.sh`、`pypi.org`、`pythonhosted.org`、`stackoverflow.com`、`obsidian.md`、`raycast.com`、`warp.dev`、`1password.com`、`bitwarden.com`
+
 ## [2026-12-29] `🚀 节点选择` 重命名为 `🚀 默认节点` 并调整至策略组倒数第 5 位
 
 - **策略组更名与位置调整**：将 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中全量 `🚀 节点选择`（含 `dns`、`proxy-groups` 与 `rules`）统一重命名为更贴合职责的 **`🚀 默认节点`**，并将其在规则模式可见策略组中的顺序调整至倒数第 5 位（位于 `🌍 其它节点`、`📡 全部节点`、`🚫 广告拦截`、`🎯 全球直连` 之前）；同步更新 [`README.md`](./README.md)。

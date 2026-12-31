@@ -283,7 +283,16 @@ dns:
     'rule-set:苹果智能AI': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
     'rule-set:AI国际域名': ['https://8.8.8.8/dns-query#🤖 AI服务', 'https://1.1.1.1/dns-query#🤖 AI服务']
     'rule-set:海外即时通讯': ['https://8.8.8.8/dns-query#💬 即时通讯', 'https://1.1.1.1/dns-query#💬 即时通讯']
+    '+.kakao.com': ['https://8.8.8.8/dns-query#💬 即时通讯', 'https://1.1.1.1/dns-query#💬 即时通讯']
     'rule-set:海外社交媒体': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.reddit.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.redd.it': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.redditstatic.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.redditmedia.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.pinterest.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.pinimg.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.tumblr.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
+    '+.quora.com': ['https://8.8.8.8/dns-query#📸 社交媒体', 'https://1.1.1.1/dns-query#📸 社交媒体']
     'rule-set:GitHub服务': ['https://8.8.8.8/dns-query#🐱 GitHub', 'https://1.1.1.1/dns-query#🐱 GitHub']
     'rule-set:TikTok服务': ['https://8.8.8.8/dns-query#🎵 TikTok', 'https://1.1.1.1/dns-query#🎵 TikTok']
     'rule-set:YouTube服务': ['https://8.8.8.8/dns-query#▶️ YouTube', 'https://1.1.1.1/dns-query#▶️ YouTube']
@@ -311,6 +320,10 @@ dns:
     '+.gamer.com.tw': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
     'gamer-cds.cdn.hinet.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
     'gamer2-cds.cdn.hinet.net': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.bilibili.tv': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.paramountplus.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.peacocktv.com': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
+    '+.plex.tv': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
     'services.googleapis.cn': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
     '+.googleapis.cn': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
     '+.gstatic.com': ['https://8.8.8.8/dns-query#🔍 谷歌服务', 'https://1.1.1.1/dns-query#🔍 谷歌服务']
@@ -336,6 +349,22 @@ dns:
     '+.arxiv.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     '+.tailscale.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     '+.ts.net': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.notion.so': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.notion.site': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.figma.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.linear.app': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.vercel.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.supabase.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.supabase.co': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.brew.sh': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.pypi.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.pythonhosted.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.stackoverflow.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.obsidian.md': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.raycast.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.warp.dev': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.1password.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
+    '+.bitwarden.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     '+.browserleaks.com': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     '+.browserleaks.org': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     '+.ipleak.net': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
@@ -374,6 +403,11 @@ dns:
     '+.115.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.115cdn.net': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.115cdn.org': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.123pan.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.123pan.cn': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.lanzoui.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.lanzoux.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    '+.lanzn.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.shanghaidisneyresort.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     'international-gfe.download.nvidia.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
     '+.tbcache.com': ['https://223.5.5.5/dns-query#DIRECT', 'https://1.12.12.12/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']
@@ -1296,6 +1330,11 @@ rules:
 - RULE-SET,BT下载Tracker,🎯 全球直连
 - DOMAIN-SUFFIX,115cdn.net,🎯 全球直连
 - DOMAIN-SUFFIX,115cdn.org,🎯 全球直连
+- DOMAIN-SUFFIX,123pan.com,🎯 全球直连
+- DOMAIN-SUFFIX,123pan.cn,🎯 全球直连
+- DOMAIN-SUFFIX,lanzoui.com,🎯 全球直连
+- DOMAIN-SUFFIX,lanzoux.com,🎯 全球直连
+- DOMAIN-SUFFIX,lanzn.com,🎯 全球直连
 - DOMAIN-SUFFIX,shanghaidisneyresort.com,🎯 全球直连
 - DOMAIN-SUFFIX,cmpassport.com,🎯 全球直连
 - DOMAIN-SUFFIX,id6.me,🎯 全球直连
@@ -1322,7 +1361,16 @@ rules:
 - IP-CIDR,160.79.104.0/21,🤖 AI服务,no-resolve
 - IP-CIDR6,2607:6bc0::/32,🤖 AI服务,no-resolve
 - RULE-SET,海外即时通讯,💬 即时通讯
+- DOMAIN-SUFFIX,kakao.com,💬 即时通讯
 - RULE-SET,海外社交媒体,📸 社交媒体
+- DOMAIN-SUFFIX,reddit.com,📸 社交媒体
+- DOMAIN-SUFFIX,redd.it,📸 社交媒体
+- DOMAIN-SUFFIX,redditstatic.com,📸 社交媒体
+- DOMAIN-SUFFIX,redditmedia.com,📸 社交媒体
+- DOMAIN-SUFFIX,pinterest.com,📸 社交媒体
+- DOMAIN-SUFFIX,pinimg.com,📸 社交媒体
+- DOMAIN-SUFFIX,tumblr.com,📸 社交媒体
+- DOMAIN-SUFFIX,quora.com,📸 社交媒体
 - RULE-SET,GitHub服务,🐱 GitHub
 - RULE-SET,TikTok服务,🎵 TikTok
 - RULE-SET,YouTube服务,▶️ YouTube
@@ -1348,6 +1396,10 @@ rules:
 - DOMAIN-SUFFIX,gamer.com.tw,📺 国外媒体
 - DOMAIN,gamer-cds.cdn.hinet.net,📺 国外媒体
 - DOMAIN,gamer2-cds.cdn.hinet.net,📺 国外媒体
+- DOMAIN-SUFFIX,bilibili.tv,📺 国外媒体
+- DOMAIN-SUFFIX,paramountplus.com,📺 国外媒体
+- DOMAIN-SUFFIX,peacocktv.com,📺 国外媒体
+- DOMAIN-SUFFIX,plex.tv,📺 国外媒体
 - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,🔍 谷歌服务
 - RULE-SET,谷歌服务域名,🔍 谷歌服务
 - RULE-SET,网速测试服务,🏎️ 测速工具
@@ -1360,6 +1412,22 @@ rules:
 - DOMAIN-SUFFIX,arxiv.org,🚀 默认节点
 - DOMAIN-SUFFIX,tailscale.com,🚀 默认节点
 - DOMAIN-SUFFIX,ts.net,🚀 默认节点
+- DOMAIN-SUFFIX,notion.so,🚀 默认节点
+- DOMAIN-SUFFIX,notion.site,🚀 默认节点
+- DOMAIN-SUFFIX,figma.com,🚀 默认节点
+- DOMAIN-SUFFIX,linear.app,🚀 默认节点
+- DOMAIN-SUFFIX,vercel.com,🚀 默认节点
+- DOMAIN-SUFFIX,supabase.com,🚀 默认节点
+- DOMAIN-SUFFIX,supabase.co,🚀 默认节点
+- DOMAIN-SUFFIX,brew.sh,🚀 默认节点
+- DOMAIN-SUFFIX,pypi.org,🚀 默认节点
+- DOMAIN-SUFFIX,pythonhosted.org,🚀 默认节点
+- DOMAIN-SUFFIX,stackoverflow.com,🚀 默认节点
+- DOMAIN-SUFFIX,obsidian.md,🚀 默认节点
+- DOMAIN-SUFFIX,raycast.com,🚀 默认节点
+- DOMAIN-SUFFIX,warp.dev,🚀 默认节点
+- DOMAIN-SUFFIX,1password.com,🚀 默认节点
+- DOMAIN-SUFFIX,bitwarden.com,🚀 默认节点
 - RULE-SET,常见代理域名,🚀 默认节点
 - RULE-SET,苹果服务域名,🍎 苹果服务
 
