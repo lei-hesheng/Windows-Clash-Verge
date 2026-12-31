@@ -3,6 +3,7 @@
 import argparse
 import ipaddress
 import pathlib
+import re
 import struct
 import sys
 import time
@@ -28,6 +29,7 @@ URLS = {
     "mc_ai": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list",
     "mc_ads": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.list",
     "awavenue": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml",
+    "ag_cn": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_224_Chinese/filter.txt",
     "mc_private": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list",
     "mc_ntp": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp.list",
     "mc_apple_cn": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.list",
@@ -304,6 +306,11 @@ def build_all(
         prior_lines.update(l.strip() for l in raw[k].splitlines() if l.strip())
     prior_ex, prior_sf = _parse_domain_set(prior_lines)
 
+    safe_lines: set[str] = set()
+    for k in ("mc_private", "mc_ntp", "mc_apple_cn", "mc_apple", "mc_ms", "mc_games_cn", "mc_game_dl", "mc_tracker"):
+        safe_lines.update(l.strip() for l in raw[k].splitlines() if l.strip())
+    safe_ex, safe_sf = _parse_domain_set(safe_lines)
+
     httpdns_doms = {l.strip().lower() for l in raw["mc_httpdns"].splitlines() if l.strip()}
     httpdns_ips: list[str] = []
     httpdns_other: list[str] = []
@@ -408,9 +415,29 @@ def build_all(
             ai_extra_doms.add(d)
     ai_extra_list = _dedup_domain_patterns(ai_extra_doms)
 
-    reject_dom_list = _dedup_domain_patterns(httpdns_doms | pcdn_doms)
+    ag_dom_re = re.compile(
+        r"^\|\|([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+)\^(?:\$(?:all|document|important))?$"
+    )
+    ag_exc_re = re.compile(r"^@@\|\|([a-z0-9.-]+)\^?")
+    ag_blocks: set[str] = set()
+    ag_excs: set[str] = set()
+    for l in raw["ag_cn"].splitlines():
+        s = l.strip().lower()
+        m = ag_dom_re.match(s)
+        if m:
+            ag_blocks.add(m.group(1))
+        em = ag_exc_re.match(s)
+        if em:
+            ag_excs.add(em.group(1))
+    ag_doms: set[str] = {
+        "+." + d
+        for d in (ag_blocks - ag_excs)
+        if not _is_covered(d, True, ads_ex, ads_sf) and not _is_covered(d, True, safe_ex, safe_sf)
+    }
 
-    assert len(reject_dom_list) >= 50 and len(httpdns_ips) >= 15
+    reject_dom_list = _dedup_domain_patterns(httpdns_doms | pcdn_doms | ag_doms)
+
+    assert len(reject_dom_list) >= 4000 and len(httpdns_ips) >= 15
     assert len(tel_dom_list) >= 15
     assert len(dir_dom_list) >= 80 and len(ai_ips) >= 500
     assert len(ai_extra_list) >= 10

@@ -458,7 +458,7 @@ rule-providers:
 
   # [子块 09.2] HTTPDNS / PCDN / 遥测与 Sukka 精简编译规则（本仓库全自动同步 .mrs）
 
-  HTTPDNS与PCDN拦截:
+  去广告扩展规则:
     type: http
     behavior: domain
     format: mrs
@@ -1264,7 +1264,7 @@ rules:
 - DOMAIN-SUFFIX,edge.mountaintoys.cn,🚫 广告拦截
 - RULE-SET,秋风去广告,🚫 广告拦截
 - RULE-SET,全局广告规则,🚫 广告拦截
-- RULE-SET,HTTPDNS与PCDN拦截,🚫 广告拦截
+- RULE-SET,去广告扩展规则,🚫 广告拦截
 - RULE-SET,HTTPDNS拦截IP,🚫 广告拦截,no-resolve
 - AND,((DOMAIN-SUFFIX,pull.yximgs.com),(OR,((DOMAIN-KEYWORD,-p2p-v2.pull.yximgs.com),(DOMAIN-KEYWORD,-p2p.pull.yximgs.com)))),🚫 广告拦截
 - AND,((DOMAIN-SUFFIX,douyucdn.cn),(OR,((DOMAIN-WILDCARD,dyp2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2pchunk-*.douyucdn.cn),(DOMAIN-WILDCARD,p2plive-*.douyucdn.cn),(DOMAIN-WILDCARD,stun*.douyucdn.cn)))),🚫 广告拦截
