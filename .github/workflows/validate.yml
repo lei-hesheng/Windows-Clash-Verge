@@ -125,7 +125,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check all 37 rule-providers, geox-url & 24 icon URLs
+      - name: Check all 36 rule-providers, geox-url & 24 icon URLs
         run: |
           pip install --no-cache-dir pyyaml zstandard
           python - << 'PY'

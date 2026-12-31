@@ -2,6 +2,10 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2026-12-31] 合并同类型拦截规则集 `httpdns.mrs` + `pcdn.mrs` 为 `reject_domain.mrs`
+
+- **精简合并同行为 `.mrs` 文件**：将同为 `domain` 行为且同走 `🚫 广告拦截` 的 `mrs/httpdns.mrs` 与 `mrs/pcdn.mrs` 合并去重为单一 **`mrs/reject_domain.mrs`**（`97` 项，`1,238 B`），删除两个旧文件，减少一次远程规则集拉取；[`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml)（`36/36 = 100%` `.mrs`）、[`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py)、[`README.md`](./README.md) 与 [`.github/workflows/validate.yml`](./.github/workflows/validate.yml) 同步更新。
+
 ## [2026-12-31] 补充中国大陆直连网盘域名与境外热门软件精准分流
 
 - **补充中国大陆直连域名**：经实测核查 `geosite/cn.mrs`（108,628 项）与 `sukka_direct.mrs` 已覆盖 DeepSeek/豆包/Kimi/智谱/阿里/飞书/小红书/抖音等主流国内服务，本次在 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) Stage 5 与 `dns.nameserver-policy`（`#DIRECT`）进一步补齐常用国内网盘直连域（`123pan.com`、`123pan.cn`、`lanzoui.com`、`lanzoux.com`、`lanzn.com`）。

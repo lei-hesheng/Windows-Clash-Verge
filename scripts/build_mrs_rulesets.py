@@ -408,15 +408,16 @@ def build_all(
             ai_extra_doms.add(d)
     ai_extra_list = _dedup_domain_patterns(ai_extra_doms)
 
-    assert len(httpdns_dom_list) >= 30 and len(httpdns_ips) >= 15
-    assert len(pcdn_dom_list) >= 20 and len(tel_dom_list) >= 15
+    reject_dom_list = _dedup_domain_patterns(httpdns_doms | pcdn_doms)
+
+    assert len(reject_dom_list) >= 50 and len(httpdns_ips) >= 15
+    assert len(tel_dom_list) >= 15
     assert len(dir_dom_list) >= 80 and len(ai_ips) >= 500
     assert len(ai_extra_list) >= 10
 
     outputs = {
-        "httpdns.mrs": encode_mrs_domain(httpdns_dom_list),
+        "reject_domain.mrs": encode_mrs_domain(reject_dom_list),
         "httpdns_ip.mrs": encode_mrs_ipcidr(httpdns_ips),
-        "pcdn.mrs": encode_mrs_domain(pcdn_dom_list),
         "telemetry.mrs": encode_mrs_domain(tel_dom_list),
         "sukka_direct.mrs": encode_mrs_domain(dir_dom_list),
         "ai_voice_ip.mrs": encode_mrs_ipcidr(ai_ips),

@@ -438,7 +438,7 @@ dns:
     'rule-set:IP归属地检测': ['https://8.8.8.8/dns-query#🚀 默认节点', 'https://1.1.1.1/dns-query#🚀 默认节点']
     'rule-set:国外流媒体合集': ['https://8.8.8.8/dns-query#📺 国外媒体', 'https://1.1.1.1/dns-query#📺 国外媒体']
 
-# 【模块 09】远程规则集定义（rule-providers，共 37 项：100% 二进制 .mrs）
+# 【模块 09】远程规则集定义（rule-providers，共 36 项：100% 二进制 .mrs）
 # 说明：
 #   - 1~14 天错峰更新（interval: 86400s ~ 1209600s，任意相邻间隔 >= 8 小时），避免全量并发拉取超时或限流；
 #   - 全部 36 项规则集均为二进制 .mrs Radix Trie / 合并 IP 区间（0 项 classical 文本规则，免加载 ASN.mmdb 与 Country.mmdb）；
@@ -458,12 +458,12 @@ rule-providers:
 
   # [子块 09.2] HTTPDNS / PCDN / 遥测与 Sukka 精简编译规则（本仓库全自动同步 .mrs）
 
-  HTTPDNS拦截:
+  HTTPDNS与PCDN拦截:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/httpdns.mrs
-    path: ./ruleset/wcv_httpdns.mrs
+    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/reject_domain.mrs
+    path: ./ruleset/wcv_reject_domain.mrs
     interval: 201600
   HTTPDNS拦截IP:
     type: http
@@ -472,13 +472,6 @@ rule-providers:
     url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/httpdns_ip.mrs
     path: ./ruleset/wcv_httpdns_ip.mrs
     interval: 979200
-  PCDN拦截:
-    type: http
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/pcdn.mrs
-    path: ./ruleset/wcv_pcdn.mrs
-    interval: 316800
   遥测丢弃:
     type: http
     behavior: domain
@@ -1271,9 +1264,8 @@ rules:
 - DOMAIN-SUFFIX,edge.mountaintoys.cn,🚫 广告拦截
 - RULE-SET,秋风去广告,🚫 广告拦截
 - RULE-SET,全局广告规则,🚫 广告拦截
-- RULE-SET,HTTPDNS拦截,🚫 广告拦截
+- RULE-SET,HTTPDNS与PCDN拦截,🚫 广告拦截
 - RULE-SET,HTTPDNS拦截IP,🚫 广告拦截,no-resolve
-- RULE-SET,PCDN拦截,🚫 广告拦截
 - AND,((DOMAIN-SUFFIX,pull.yximgs.com),(OR,((DOMAIN-KEYWORD,-p2p-v2.pull.yximgs.com),(DOMAIN-KEYWORD,-p2p.pull.yximgs.com)))),🚫 广告拦截
 - AND,((DOMAIN-SUFFIX,douyucdn.cn),(OR,((DOMAIN-WILDCARD,dyp2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2p-*.douyucdn.cn),(DOMAIN-WILDCARD,p2pchunk-*.douyucdn.cn),(DOMAIN-WILDCARD,p2plive-*.douyucdn.cn),(DOMAIN-WILDCARD,stun*.douyucdn.cn)))),🚫 广告拦截
 - AND,((DOMAIN-SUFFIX,qq.com),(DOMAIN-WILDCARD,p2p*.qq.com)),🚫 广告拦截
