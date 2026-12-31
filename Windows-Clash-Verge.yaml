@@ -1,5 +1,6 @@
 #SUBSCRIBED https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-Clash-Verge.yaml
 # Adapted for Windows Clash Verge Rev (Mihomo / Clash.Meta)
+# 自动更新说明：配合 Clash Verge Rev 订阅设置 allow_auto_update: true 与 update_interval: 1440（每 24 小时自动拉取最新配置，本地 Merge 节点保留不变）
 
 # 【模块 01】全局运行基础参数、协商缓存与 24 小时保活设置
 # 说明：启用并发建连、统一延迟测算、HTTP ETag 增量更新、客户端 UA 与严格进程匹配，防止长连接被 NAT 切断。
