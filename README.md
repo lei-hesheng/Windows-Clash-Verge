@@ -6,7 +6,7 @@
 
 [![Client](https://img.shields.io/badge/Client-Clash%20Verge%20Rev-blue?style=flat-square)](https://github.com/clash-verge-rev/clash-verge-rev)
 [![Core](https://img.shields.io/badge/Core-Mihomo%20(Clash.Meta)-orange?style=flat-square)](https://github.com/MetaCubeX/mihomo)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](./LICENSE)
 [![Rule Providers](https://img.shields.io/badge/Rule%20Providers-36-orange?style=flat-square)](#六36-项远程规则集与错峰周期)
 [![Proxy Groups](https://img.shields.io/badge/Proxy%20Groups-24-purple?style=flat-square)](#五策略组架构说明24-个可见组--5-个隐藏地区测速子组--global)
 
@@ -78,7 +78,7 @@ Windows-Clash-Verge/
 ├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
 ├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md                       # 桌面端适配与优化变更记录
-├── LICENSE                            # MIT 开源许可证
+├── LICENSE                            # GNU GPL-3.0 开源许可证
 └── .gitignore                         # 本地私有节点与运行缓存目录忽略规则
 ```
 
@@ -322,4 +322,4 @@ proxies:
 
 ### License
 
-本项目基于 [MIT License](./LICENSE) 开源。
+本项目基于 [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) 开源。

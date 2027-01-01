@@ -2,6 +2,10 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2027-01-01] 仓库开源协议切换为 GNU GPL-3.0
+
+- **切换开源协议至 GPL-3.0**：将仓库 [`LICENSE`](./LICENSE) 替换为官方 `GNU General Public License v3.0` 全文，并同步更新 [`README.md`](./README.md) 中的协议徽章、目录树说明与文末 License 声明。
+
 ## [2026-12-31] 统一 `mrs/*.mrs` 命名规范（`<分类>_<用途>.mrs`）
 
 - **统一自编译规则集命名**：将 `mrs/` 下 6 枚自编译二进制规则集统一规范为 `<分类>_<用途>.mrs` 风格：`reject_domain.mrs` → **`ads_extra.mrs`**、`httpdns_ip.mrs` → **`ads_httpdns_ip.mrs`**、`telemetry.mrs` → **`ads_telemetry.mrs`**、`sukka_direct.mrs` → **`direct_extra.mrs`**（与 `ai_extra.mrs`、`ai_voice_ip.mrs` 保持一致），同步更新 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) URL 与 `./ruleset/wcv_*.mrs` 本地缓存路径、[`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 与 [`README.md`](./README.md)。
