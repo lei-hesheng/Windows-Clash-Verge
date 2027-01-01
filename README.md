@@ -322,4 +322,8 @@ proxies:
 
 ### License
 
-本项目基于 [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) 开源。
+本项目整体基于 [GNU General Public License v3.0 (GPL-3.0)](./LICENSE) 开源（`SPDX-License-Identifier: GPL-3.0-or-later`）：
+
+1. **传染性与同协议开源**：任何对本仓库配置、脚本或衍生作品的修改、再分发或公开部署，均须继续遵循 **GNU GPL-3.0** 协议开源，不得闭源或改为更严格的私有协议。
+2. **保留版权与对应源码**：再分发时必须保留原作者版权声明、[LICENSE](./LICENSE) 文本及上游开源致谢，并同步公开对应的构建脚本（如 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py)）与规则源定义，确保编译产物（`mrs/*.mrs`）与配置源码完全可追溯、可复现。
+3. **无担保声明**：本项目按「现状（AS IS）」提供，不附带任何明示或暗示的适用性或稳定性担保。

@@ -1,5 +1,7 @@
 #SUBSCRIBED https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/Windows-Clash-Verge.yaml
 # Adapted for Windows Clash Verge Rev (Mihomo / Clash.Meta)
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026-2027 lei-hesheng (https://github.com/lei-hesheng/Windows-Clash-Verge)
 # 自动更新说明：配合 Clash Verge Rev 订阅设置 allow_auto_update: true 与 update_interval: 1440（每 24 小时自动拉取最新配置，本地 Merge 节点保留不变）
 
 # 【模块 01】全局运行基础参数、协商缓存与 24 小时保活设置

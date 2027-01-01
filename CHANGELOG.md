@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2027-01-01] 补全全仓库 GNU GPL-3.0 协议头与衍生再分发合规要求
+
+- **补齐源文件与配置协议头**：为 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 与 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 补充 `SPDX-License-Identifier: GPL-3.0-or-later` 与版权声明头。
+- **明确 GPL-3.0 合规条款**：在 [`README.md`](./README.md) License 章节明确同协议开源传染性、版权/致谢保留要求，以及二进制 `mrs/*.mrs` 对应源码与构建脚本（`scripts/build_mrs_rulesets.py`）的随附公开义务。
+
 ## [2027-01-01] 仓库开源协议切换为 GNU GPL-3.0
 
 - **切换开源协议至 GPL-3.0**：将仓库 [`LICENSE`](./LICENSE) 替换为官方 `GNU General Public License v3.0` 全文，并同步更新 [`README.md`](./README.md) 中的协议徽章、目录树说明与文末 License 声明。
