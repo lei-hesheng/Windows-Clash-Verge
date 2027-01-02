@@ -2,8 +2,8 @@ name: Update Binary MRS Rulesets
 
 on:
   schedule:
-    # 每日北京时间 01:17（UTC 17:17）自动重编并同步最新开源 .mrs 规则集
-    - cron: "17 17 * * *"
+    # 每 3 天北京时间 01:17（UTC 17:17）自动重编并同步最新开源 .mrs 规则集（避免每日二进制提交膨胀 Git 历史）
+    - cron: "17 17 */3 * *"
   workflow_dispatch:
 
 permissions:

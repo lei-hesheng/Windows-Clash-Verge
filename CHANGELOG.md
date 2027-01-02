@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2027-01-02] 去广告扩展规则瘦身与 Git 同步周期优化
+
+- **切换 `OISD Big` → `OISD Small`**：将 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中的 `OISD Big`（21.2 万域）替换为轻量版 `OISD Small`（`https://small.oisd.nl/`，7.0 万高频域），在保留 `category-ads-all`、`AWAvenue`、`AdRules` 与 `AdGuard 中文` 覆盖的基础上，将 `mrs/ads_extra.mrs` 从 `3.35 MB`（`365,185` 域）缩减至 **`2.17 MB`（`235,570` 域）**，体积下降约 `35.3%`。
+- **优化自动重编同步周期**：将 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml) 的定时任务由每日调整为每 3 天一次（`17 17 */3 * *`），与客户端 `201600s`（2.3 天）拉取周期对齐，大幅降低二进制 `.mrs` 频繁提交造成的 Git 历史膨胀。
+
 ## [2027-01-02] 整合 AdRules (`dns.txt`) 与 OISD Big 至 `mrs/ads_extra.mrs`
 
 - **扩展并去重编译去广告规则**：在 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中新增 `Cats-Team/AdRules`（`dns.txt`）与 `OISD Big`（`https://big.oisd.nl/`）上游源，与 AdGuard 中文规则、HTTPDNS 及 PCDN 域名合并，自动排除 `@@` 例外、已覆盖 `category-ads-all` / `AWAvenue` 广告域、父子域重复项及私有/系统/苹果/微软等白名单域，重新编译生成 `mrs/ads_extra.mrs`（`365,185` 条去重域名，压缩体积约 `3.35 MB`），随 `update-mrs.yml` 每日自动同步更新。

@@ -39,7 +39,7 @@ URLS = {
     "awavenue": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml",
     "ag_cn": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_224_Chinese/filter.txt",
     "adrules": "https://raw.githubusercontent.com/Cats-Team/AdRules/main/dns.txt",
-    "oisd_big": "https://big.oisd.nl/",
+    "oisd_small": "https://small.oisd.nl/",
     "mc_private": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list",
     "mc_ntp": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp.list",
     "mc_apple_cn": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.list",
@@ -431,7 +431,7 @@ def build_all(
     ag_exc_re = re.compile(r"^@@\|\|([a-z0-9.-]+)\^?")
     abp_blocks: set[str] = set()
     abp_excs: set[str] = set()
-    for src_key in ("ag_cn", "adrules", "oisd_big"):
+    for src_key in ("ag_cn", "adrules", "oisd_small"):
         for l in raw[src_key].splitlines():
             s = l.strip().lower()
             m = ag_dom_re.match(s)
@@ -477,7 +477,7 @@ def build_all(
         summary_lines.append(f"| `{fname}` | `{meta['behavior']}` | `{meta['count']}` | `{meta['bytes']} B` |")
         print(f"Wrote {fname:18s} | {meta}")
 
-    old_bytes = sum(len(raw[k].encode("utf-8")) for k in ("vc_httpdns", "sk_pcdn", "sk_telemetry", "sk_direct", "sk_ai_ip", "ag_cn", "adrules", "oisd_big"))
+    old_bytes = sum(len(raw[k].encode("utf-8")) for k in ("vc_httpdns", "sk_pcdn", "sk_telemetry", "sk_direct", "sk_ai_ip", "ag_cn", "adrules", "oisd_small"))
     summary_lines.append("")
     summary_lines.append(
         f"- Total: `{old_bytes} B` upstream classical -> `{total_new} B` compiled `.mrs` "
