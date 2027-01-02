@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2027-01-02] 二进制 `.mrs` 规则集迁移至 GitHub Release (`mrs-latest`) 托管
+
+- **`.mrs` 脱离 Git 历史**：从 Git 跟踪中移除 `mrs/*.mrs` 并将 `mrs/` 加入 [`.gitignore`](./.gitignore)，每日由 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml) 编译后直接覆盖上传至固定 Release 标签 `mrs-latest`（`--clobber`），彻底避免二进制规则集膨胀 `.git` 对象库，并恢复每日自动更新。
+- **切换主配置固定下载地址**：将 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 中 6 枚自编译 `.mrs` 规则集的 `url` 统一切换为 `https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/<文件名>.mrs`。
+
 ## [2027-01-02] 去广告扩展规则瘦身与 Git 同步周期优化
 
 - **切换 `OISD Big` → `OISD Small`**：将 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中的 `OISD Big`（21.2 万域）替换为轻量版 `OISD Small`（`https://small.oisd.nl/`，7.0 万高频域），在保留 `category-ads-all`、`AWAvenue`、`AdRules` 与 `AdGuard 中文` 覆盖的基础上，将 `mrs/ads_extra.mrs` 从 `3.35 MB`（`365,185` 域）缩减至 **`2.17 MB`（`235,570` 域）**，体积下降约 `35.3%`。

@@ -465,21 +465,21 @@ rule-providers:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_extra.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/ads_extra.mrs
     path: ./ruleset/wcv_ads_extra.mrs
     interval: 201600
   HTTPDNS拦截IP:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_httpdns_ip.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/ads_httpdns_ip.mrs
     path: ./ruleset/wcv_ads_httpdns_ip.mrs
     interval: 979200
   遥测丢弃:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ads_telemetry.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/ads_telemetry.mrs
     path: ./ruleset/wcv_ads_telemetry.mrs
     interval: 921600
   苹果国内CDN:
@@ -493,21 +493,21 @@ rule-providers:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/direct_extra.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/direct_extra.mrs
     path: ./ruleset/wcv_direct_extra.mrs
     interval: 259200
   AI语音IP段:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_voice_ip.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/ai_voice_ip.mrs
     path: ./ruleset/wcv_ai_voice_ip.mrs
     interval: 172800
   AI扩展域名:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/lei-hesheng/Windows-Clash-Verge/main/mrs/ai_extra.mrs
+    url: https://github.com/lei-hesheng/Windows-Clash-Verge/releases/download/mrs-latest/ai_extra.mrs
     path: ./ruleset/wcv_ai_extra.mrs
     interval: 316800
 

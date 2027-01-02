@@ -2,8 +2,8 @@ name: Update Binary MRS Rulesets
 
 on:
   schedule:
-    # 每 3 天北京时间 01:17（UTC 17:17）自动重编并同步最新开源 .mrs 规则集（避免每日二进制提交膨胀 Git 历史）
-    - cron: "17 17 */3 * *"
+    # 每日北京时间 01:17（UTC 17:17）自动重编并覆盖上传最新 .mrs 至固定 Release 标签 mrs-latest（不进入 Git 历史）
+    - cron: "17 17 * * *"
   workflow_dispatch:
 
 permissions:
@@ -86,16 +86,14 @@ jobs:
           mkdir -p /tmp/mihomo_home
           /tmp/mihomo -d /tmp/mihomo_home -t -f Windows-Clash-Verge.yaml
 
-      - name: Commit and push updated MRS files
+      - name: Upload MRS files to mrs-latest Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain mrs/)" ]; then
-            git add mrs/*.mrs
-            git commit -m "chore(mrs): sync and recompile binary .mrs rulesets"
-            git push
+          if gh release view mrs-latest >/dev/null 2>&1; then
+            gh release upload mrs-latest mrs/*.mrs --clobber
           else
-            echo "No MRS changes detected."
+            gh release create mrs-latest mrs/*.mrs --title "Binary MRS Rulesets (Latest)" --notes "Automated daily build of deduplicated binary .mrs rulesets."
           fi
 
       - name: Publish summary & warn on new upstream non-MRS rules
