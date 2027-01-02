@@ -19,7 +19,7 @@
 `Windows-Clash-Verge` 是面向 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 独立维护的高性能开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**，全部规则均源自公开开源规则集项目）：
 
 - **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 100% 二进制 `.mrs` 全自动编译**
-  - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka、AdGuard 中文规则、AdRules（`dns.txt`）与 OISD Small 的去广告扩展（AdGuard 中文 + AdRules + OISD Small + HTTPDNS + PCDN，共 235,570 条去重域）/ HTTPDNS IP / 遥测 / 直连 / AI 语音 IP / AI 扩展域名规则为本仓库 `mrs/` 下的 `6` 枚精选 `.mrs`，并去除冗余 `IP-ASN,399358`，彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
+  - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka、AdGuard 中文规则、AdRules（`dns.txt`）与 OISD Small 的去广告扩展（AdGuard 中文 + AdRules + OISD Small + HTTPDNS + PCDN，共 235,570 条去重域）/ HTTPDNS IP / 遥测 / 直连 / AI 语音 IP / AI 扩展域名规则，托管于本仓库 GitHub Release（`mrs-latest`）下的 `6` 枚精选 `.mrs`（不入 Git 历史），并去除冗余 `IP-ASN,399358`，彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
   - 新增 **24 小时防旁路与系统通道加固**：Stage 2 精准豁免 Apple 官方 `17.0.0.0/8` UDP `3478-3479`（FaceTime / Game Center STUN）；Stage 3 新增 `HTTPDNS拦截`、`HTTPDNS拦截IP`、`PCDN拦截` 与 `遥测丢弃`（配合 `DOMAIN-SUFFIX` 门控 `DOMAIN-WILDCARD`）；Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃；`fake-ip-filter` 与 `nameserver-policy` 同步覆盖 Apple 推送/OTA/时间同步及运营商 VoWiFi。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
@@ -68,13 +68,12 @@ flowchart TD
 ```text
 Windows-Clash-Verge/
 ├── Windows-Clash-Verge.yaml           # Clash Verge Rev (Mihomo) 桌面端优化配置母本
-├── mrs/                               # 自动编译去重的 6 枚二进制 .mrs（HTTPDNS+PCDN / HTTPDNS IP / 遥测 / Sukka / AI语音IP / AI扩展域名）
 ├── scripts/
-│   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本
+│   └── build_mrs_rulesets.py          # 上游开源规则集去重编译为 MRSv1 并检测新残余规则脚本（产物上传至 Release mrs-latest）
 ├── .github/
 │   └── workflows/
 │       ├── validate.yml               # 每日 02:17 (UTC+8) 及推送自动校验 Mihomo 语法与 36 项规则/图标存活
-│       └── update-mrs.yml             # 每日 01:17 (UTC+8) 全自动重编 mrs/*.mrs、执行 mihomo -t 验证并直推 main
+│       └── update-mrs.yml             # 每日 01:17 (UTC+8) 全自动重编 .mrs、执行 mihomo -t 验证并覆盖上传至 Release mrs-latest
 ├── icons/                             # 24 个 256×256 无损面积积分统一圆角卡片策略组图标（*-256.png，内存 -75%）
 ├── README.md                          # 项目说明文档、使用指南、策略组与规则集清单
 ├── CHANGELOG.md                       # 桌面端适配与优化变更记录
@@ -284,7 +283,7 @@ proxies:
 5. **TLS 指纹说明**：经实测 `Mihomo Meta v1.19.35` 已移除全局 `global-client-fingerprint`，因此未在顶层强加该字段，而是在节点与 `proxy-providers.*.override` 注释示例中给出了正确的 `client-fingerprint` 写法。
 6. **策略组图标高清视觉统一与内存优化**：在保持原有策略组名称与 Emoji 不变的基础上，将 24 个可见策略组 `icon:` 图标统一优化为 **`256×256` 无损 2×2 面积积分（BOX）RGBA** 圆角卡片 PNG（既避免 Sinc 振铃与 PNG8 渐变色带，又将客户端 WebView2 解码位图/显存占用从 `24.00 MiB` 降至 **`6.00 MiB`（`-75.0%`）**、磁盘缓存体积从 `564,734 B` 降至 **`273,881 B`（`-51.5%`）**；采用 `*-256.png` 文件名彻底绕过 Clash Verge 仅按末段文件名命中的本地旧缓存并清理旧版图标）。
 7. **100% 二进制 `.mrs` 编译与免 `Country.mmdb` / `ASN.mmdb` 加载**：通过 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 将全部上游 `classical` 与扩展 AI 规则集去重合并编译为 `mrs/*.mrs`（共 `6` 枚），全配置实现 **`36/36 = 100%` 二进制 `.mrs`**，彻底摆脱运行时加载 `Country.mmdb` 与 `ASN.mmdb`，并将 Stage 3.5 UDP `AND` 规则的 `(NETWORK,UDP)` 前置以对 TCP 连接零进程查询短路跳过。
-8. **24 小时抗泄露加固与云端自主更新闭环**：整合 HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`，并保留 Windows 专属增强（`🌐 非港容灾` 固定优先级锁区与 Stage 6 PayPal/Stripe/Wise/arXiv 直达）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每周从开源规则源重编 `.mrs` 并过 `mihomo -t` 后直推 `main`），实现规则集的无人值守自主同步。
+8. **24 小时抗泄露加固与云端自主更新闭环**：整合 HTTPDNS / PCDN / 遥测全 `.mrs` 拦截 + 门控通配符、Stage 4 第三方 DoT/DoQ `853` 端口丢弃、Stage 2 Apple FaceTime/Game Center `17.0.0.0/8` UDP `3478-3479` 豁免、APNs/VoWiFi/OTA `fake-ip-filter` 与 `hosts` 补全 `dns.pub`，并保留 Windows 专属增强（`🌐 非港容灾` 固定优先级锁区与 Stage 6 PayPal/Stripe/Wise/arXiv 直达）。配套 [`.github/workflows/update-mrs.yml`](./.github/workflows/update-mrs.yml)（每日 01:17 从开源规则源重编 `.mrs` 并过 `mihomo -t` 后覆盖上传至固定 Release `mrs-latest`，不入 Git 历史），实现规则集的无人值守自主同步。
 
 ---
 
