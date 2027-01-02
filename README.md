@@ -19,7 +19,7 @@
 `Windows-Clash-Verge` 是面向 Windows 端 **Clash Verge Rev（Mihomo / Clash.Meta 内核）** 独立维护的高性能开源分流配置模板（**不含任何私人机场节点，已预留本地添加位置**，全部规则均源自公开开源规则集项目）：
 
 - **🚀 8 阶段规则引擎漏斗 + 桌面端进程分流 + 100% 二进制 `.mrs` 全自动编译**
-  - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka、AdGuard 中文规则的去广告扩展（AdGuard 中文域名 + HTTPDNS + PCDN）/ HTTPDNS IP / 遥测 / 直连 / AI 语音 IP / AI 扩展域名规则为本仓库 `mrs/` 下的 `6` 枚精选 `.mrs`，并去除冗余 `IP-ASN,399358`，彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
+  - 全部 `36 / 36` 项远程规则集 **100% 采用二进制 `.mrs`**（`0` 项 `classical` 文本规则集）：合并编译 MetaCubeX、VirgilClyne、Sukka、AdGuard 中文规则、AdRules（`dns.txt`）与 OISD Big 的去广告扩展（AdGuard 中文 + AdRules + OISD Big + HTTPDNS + PCDN，共 365,185 条去重域）/ HTTPDNS IP / 遥测 / 直连 / AI 语音 IP / AI 扩展域名规则为本仓库 `mrs/` 下的 `6` 枚精选 `.mrs`，并去除冗余 `IP-ASN,399358`，彻底免去运行时加载 `Country.mmdb` 与 `ASN.mmdb`；Stage 3.5 UDP `AND` 规则将 `(NETWORK,UDP)` 前置，让常规 TCP 连接免查 Windows 进程名直接短路跳过。
   - 启用 `find-process-mode: strict`、`unified-delay: true`、`tcp-concurrent: true`、`global-ua: clash.meta`、`etag-support: true`（HTTP 304 增量协商缓存）、显式锁定 `geodata-loader: memconservative` 与 `geosite-matcher: succinct`、24 小时防 NAT 断连保活（`keep-alive-idle: 120`、`keep-alive-interval: 30`、`disable-keep-alive: false`）、预留内核内置 `ntp` 模块（Windows TUN 下经实测默认 `enable: false`，系统校时由 Stage 2 放行 `UDP:123`）与 Geo 数据库每周自动更新（`geo-auto-update: true`、`geo-update-interval: 168`），兼顾桌面多任务并发与全天候长连接稳定性。
   - 新增 **24 小时防旁路与系统通道加固**：Stage 2 精准豁免 Apple 官方 `17.0.0.0/8` UDP `3478-3479`（FaceTime / Game Center STUN）；Stage 3 新增 `HTTPDNS拦截`、`HTTPDNS拦截IP`、`PCDN拦截` 与 `遥测丢弃`（配合 `DOMAIN-SUFFIX` 门控 `DOMAIN-WILDCARD`）；Stage 4 并入第三方 DoT/DoQ `853` 端口丢弃；`fake-ip-filter` 与 `nameserver-policy` 同步覆盖 Apple 推送/OTA/时间同步及运营商 VoWiFi。
   - 在广告拦截之后、WebRTC 阻断之前内置 **Windows 桌面端进程规则（Stage 3.5）**：自动将下载器/网盘（`qBittorrent`、`aria2c`、`Motrix`、百度网盘、迅雷）与会议/远程桌面（腾讯会议、ToDesk、向日葵）直连；仅对微信/QQ/企微的 `UDP` 音视频流量放行直连、仅对 `Discord`/`Telegram` 的 `UDP` 语音走 `💬 即时通讯`，既不误杀电脑语音通话，也保留浏览器 WebRTC 防泄露与微信内置浏览器网页分流。
@@ -239,7 +239,7 @@ proxies:
 | `秋风去广告` | AWAvenue | `domain` / `mrs` | `86400s` (1 天) | 拦截国内常用 App 开屏广告与内置广告 SDK |
 | `全局广告规则` | MetaCubeX | `domain` / `mrs` | `129600s` (1.5 天) | 全球通用广告与追踪域名拦截 |
 | `AI语音IP段` | Sukka（自编译 `mrs`） | `ipcidr` / `mrs` | `172800s` (2 天) | ChatGPT Voice 等实时语音底层 UDP 区间（移除冗余 ASN，免加载 `ASN.mmdb`） |
-| `去广告扩展规则` | AdGuard 中文 + MetaCubeX + VirgilClyne + Sukka（合并编译 `mrs`） | `domain` / `mrs` | `201600s` (2.3 天) | 合并拦截 AdGuard 中文浏览器纯域名广告、HTTPDNS 与 PCDN 偷跑域名 |
+| `去广告扩展规则` | AdGuard 中文 + AdRules + OISD Big + MetaCubeX + VirgilClyne + Sukka（合并编译 `mrs`） | `domain` / `mrs` | `201600s` (2.3 天) | 合并拦截 AdGuard 中文、AdRules (`dns.txt`)、OISD Big 广告与追踪域、HTTPDNS 与 PCDN 偷跑域名（去重编译） |
 | `AI国际域名` | MetaCubeX | `domain` / `mrs` | `230400s` (2.7 天) | 国际主流生成式 AI 域名 |
 | `Sukka直连规则` | Sukka（自编译 `mrs`） | `domain` / `mrs` | `259200s` (3 天) | 高频 CDN 与国内服务补充直连（剔除无效非 Windows 进程规则及重复项） |
 | `苹果国内CDN` | MetaCubeX (`apple-cn`) | `domain` / `mrs` | `288000s` (3.3 天) | Apple 国内分发节点高速直连（二进制 `.mrs`，全量覆盖原列表） |
@@ -302,6 +302,8 @@ proxies:
 - **[Sukka Ruleset (`ruleset.skk.moe`)](https://ruleset.skk.moe/)** / **[SukkaW/Surge](https://github.com/SukkaW/Surge)** — 提供 `PCDN拦截`、`遥测丢弃`、`Sukka直连规则`、`AI语音IP段` 与 `ai.txt` 原始数据源及规则分流参考
 - **[VirgilClyne/GetSomeFries](https://github.com/VirgilClyne/GetSomeFries)** — 提供 `HTTPDNS.Block.yaml` 域名与 IP 屏蔽数据源
 - **[AdguardTeam/FiltersRegistry](https://github.com/AdguardTeam/FiltersRegistry)** — 提供 AdGuard 中文浏览器规则（`filter_224_Chinese`），自动提取纯域名拦截规则去重并入 `mrs/ads_extra.mrs`
+- **[Cats-Team/AdRules](https://github.com/Cats-Team/AdRules)** — 提供 `dns.txt` 广告与追踪拦截规则，自动提取纯域名去重并入 `mrs/ads_extra.mrs`
+- **[OISD (`big.oisd.nl`)](https://oisd.nl/)** — 提供 OISD Big 低误杀全球广告与追踪域名规则，自动提取纯域名去重并入 `mrs/ads_extra.mrs`
 - **[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)** — 提供高精准度「秋风去广告」`.mrs` 规则，专注拦截国内常用 App 开屏广告与内置追踪 SDK
 - **[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)** — 为上游国内 Apple / Microsoft CDN 等列表提供基础域名数据源
 

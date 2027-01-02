@@ -2,6 +2,11 @@
 
 本项目重要配置演进与桌面端适配变更记录。
 
+## [2027-01-02] 整合 AdRules (`dns.txt`) 与 OISD Big 至 `mrs/ads_extra.mrs`
+
+- **扩展并去重编译去广告规则**：在 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 中新增 `Cats-Team/AdRules`（`dns.txt`）与 `OISD Big`（`https://big.oisd.nl/`）上游源，与 AdGuard 中文规则、HTTPDNS 及 PCDN 域名合并，自动排除 `@@` 例外、已覆盖 `category-ads-all` / `AWAvenue` 广告域、父子域重复项及私有/系统/苹果/微软等白名单域，重新编译生成 `mrs/ads_extra.mrs`（`365,185` 条去重域名，压缩体积约 `3.35 MB`），随 `update-mrs.yml` 每日自动同步更新。
+- **同步更新说明文档**：更新 [`README.md`](./README.md) 中的规则数量统计、去广告扩展规则来源表与开源致谢列表。
+
 ## [2027-01-01] 补全全仓库 GNU GPL-3.0 协议头与衍生再分发合规要求
 
 - **补齐源文件与配置协议头**：为 [`Windows-Clash-Verge.yaml`](./Windows-Clash-Verge.yaml) 与 [`scripts/build_mrs_rulesets.py`](./scripts/build_mrs_rulesets.py) 补充 `SPDX-License-Identifier: GPL-3.0-or-later` 与版权声明头。

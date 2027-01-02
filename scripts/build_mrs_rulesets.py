@@ -38,6 +38,8 @@ URLS = {
     "mc_ads": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.list",
     "awavenue": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml",
     "ag_cn": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_224_Chinese/filter.txt",
+    "adrules": "https://raw.githubusercontent.com/Cats-Team/AdRules/main/dns.txt",
+    "oisd_big": "https://big.oisd.nl/",
     "mc_private": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list",
     "mc_ntp": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp.list",
     "mc_apple_cn": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.list",
@@ -427,23 +429,24 @@ def build_all(
         r"^\|\|([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+)\^(?:\$(?:all|document|important))?$"
     )
     ag_exc_re = re.compile(r"^@@\|\|([a-z0-9.-]+)\^?")
-    ag_blocks: set[str] = set()
-    ag_excs: set[str] = set()
-    for l in raw["ag_cn"].splitlines():
-        s = l.strip().lower()
-        m = ag_dom_re.match(s)
-        if m:
-            ag_blocks.add(m.group(1))
-        em = ag_exc_re.match(s)
-        if em:
-            ag_excs.add(em.group(1))
-    ag_doms: set[str] = {
+    abp_blocks: set[str] = set()
+    abp_excs: set[str] = set()
+    for src_key in ("ag_cn", "adrules", "oisd_big"):
+        for l in raw[src_key].splitlines():
+            s = l.strip().lower()
+            m = ag_dom_re.match(s)
+            if m:
+                abp_blocks.add(m.group(1))
+            em = ag_exc_re.match(s)
+            if em:
+                abp_excs.add(em.group(1))
+    abp_doms: set[str] = {
         "+." + d
-        for d in (ag_blocks - ag_excs)
+        for d in (abp_blocks - abp_excs)
         if not _is_covered(d, True, ads_ex, ads_sf) and not _is_covered(d, True, safe_ex, safe_sf)
     }
 
-    reject_dom_list = _dedup_domain_patterns(httpdns_doms | pcdn_doms | ag_doms)
+    reject_dom_list = _dedup_domain_patterns(httpdns_doms | pcdn_doms | abp_doms)
 
     assert len(reject_dom_list) >= 4000 and len(httpdns_ips) >= 15
     assert len(tel_dom_list) >= 15
@@ -474,7 +477,7 @@ def build_all(
         summary_lines.append(f"| `{fname}` | `{meta['behavior']}` | `{meta['count']}` | `{meta['bytes']} B` |")
         print(f"Wrote {fname:18s} | {meta}")
 
-    old_bytes = sum(len(raw[k].encode("utf-8")) for k in ("vc_httpdns", "sk_pcdn", "sk_telemetry", "sk_direct", "sk_ai_ip"))
+    old_bytes = sum(len(raw[k].encode("utf-8")) for k in ("vc_httpdns", "sk_pcdn", "sk_telemetry", "sk_direct", "sk_ai_ip", "ag_cn", "adrules", "oisd_big"))
     summary_lines.append("")
     summary_lines.append(
         f"- Total: `{old_bytes} B` upstream classical -> `{total_new} B` compiled `.mrs` "
